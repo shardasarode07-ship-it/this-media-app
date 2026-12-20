@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="hub.">
+  <defs>
+    <linearGradient id="hubBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2f7fb" />
+      <stop offset="50%" stop-color="#d7e6f1" />
+      <stop offset="100%" stop-color="#b9d1e3" />
+    </linearGradient>
+    <linearGradient id="hubGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+      <stop offset="100%" stop-color="#e5f0f7" stop-opacity="0.45" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#hubBg)" />
+  <rect x="64" y="64" width="384" height="384" rx="88" fill="url(#hubGlass)" stroke="#ffffff" stroke-opacity="0.85" stroke-width="6" />
+  <g fill="none" stroke="#0f172a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M162 152v208" />
+    <path d="M162 252c0-42 32-64 66-64 38 0 60 26 60 68v104" />
+  </g>
+  <circle cx="348" cy="336" r="24" fill="#0e6ba8" />
+</svg>

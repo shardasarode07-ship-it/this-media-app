@@ -1,0 +1,6 @@
+{
+  "name": "HUB",
+  "description": "A glassmorphism social networking app connecting friends and verified college campus communities through posts, stories, notes, reels, and private messaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

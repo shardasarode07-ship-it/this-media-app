@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "Public User Profile",
+      "description": "Publicly visible non-PII user profile details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30, "pattern": "^[a-z0-9._]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "website": { "type": "string", "maxLength": 120 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "collegeName": { "type": "string", "maxLength": 100 },
+        "isPrivate": { "type": "boolean" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "isPrivate", "followersCount", "followingCount", "postsCount"]
+    },
+    "UserPrivate": {
+      "title": "Private User Settings and PII",
+      "description": "Private user data including email and privacy preferences restricted strictly to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "messagePermission": { "type": "string", "enum": ["following", "hub_members", "requests"] },
+        "minorSafeDefaults": { "type": "boolean" },
+        "hideCollegePublicly": { "type": "boolean" },
+        "notifyLikes": { "type": "boolean" },
+        "notifyComments": { "type": "boolean" },
+        "notifyFollows": { "type": "boolean" },
+        "notifyHubs": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "messagePermission", "minorSafeDefaults", "hideCollegePublicly"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A social post or college Hub discussion post. Never stores raw binary media blobs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "caption": { "type": "string", "maxLength": 1200 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["image", "video", "none"] },
+        "hubId": { "type": "string", "maxLength": 128 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "repostsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorUsername", "caption", "mediaType", "likesCount", "commentsCount"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A comment on a post or reel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorUsername", "text"]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "User like record keyed by userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    },
+    "Repost": {
+      "title": "Repost",
+      "description": "User repost referencing an original post without duplicating media. Keyed deterministically by userId_originalPostId to guarantee uniqueness.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "originalPostId": { "type": "string", "maxLength": 128 },
+        "optionalNote": { "type": "string", "maxLength": 140 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "originalPostId", "createdAtMs"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Ephemeral 24-hour story metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "caption": { "type": "string", "maxLength": 180 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "createdAtMs": { "type": "number" },
+        "expiresAtMs": { "type": "number" }
+      },
+      "required": ["id", "authorId", "authorUsername", "mediaType", "createdAtMs", "expiresAtMs"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Short 24-hour status note displayed near avatars.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAtMs": { "type": "number" },
+        "expiresAtMs": { "type": "number" }
+      },
+      "required": ["id", "authorId", "authorUsername", "text", "createdAtMs", "expiresAtMs"]
+    },
+    "Reel": {
+      "title": "Reel",
+      "description": "Short vertical video metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorUsername": { "type": "string", "maxLength": 30 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorUsername", "caption", "likesCount", "commentsCount"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directional follow relationship.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "maxLength": 128 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetId"]
+    },
+    "College": {
+      "title": "College Hub",
+      "description": "Public directory entry for a college community Hub.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "shortName": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "domain": { "type": "string", "maxLength": 80 },
+        "membersCount": { "type": "number" }
+      },
+      "required": ["id", "name", "shortName", "domain", "membersCount"]
+    },
+    "HubMembership": {
+      "title": "College Hub Membership",
+      "description": "Verification status and role for a user inside a College Hub.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "collegeId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "username": { "type": "string", "maxLength": 30 },
+        "major": { "type": "string", "maxLength": 80 },
+        "verificationMethod": { "type": "string", "enum": ["email", "invite_code", "admin_approval"] },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collegeId", "displayName", "username", "verificationMethod", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Private notification record owned by recipient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "hub", "message", "request", "repost"] },
+        "text": { "type": "string", "maxLength": 240 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "actorName", "type", "text", "read"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one messaging thread with explicit request acceptance status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "request", "declined"] },
+        "lastMessage": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "recipientId", "status", "lastMessage"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual text message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "text"]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "Blocked user record owned by blocker.",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string", "maxLength": 128 },
+        "blockedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "post", "reel", "hub_post", "message", "repost"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "targetType", "targetId", "reason", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public non-PII user profiles."
+    },
+    "/users/{userId}/private/settings": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII (email) and privacy preferences strictly readable/writable by owner."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Public social posts feed (no raw binary blobs)."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on a public post."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/Like" },
+      "description": "Likes on a public post."
+    },
+    "/reposts/{repostId}": {
+      "schema": { "$ref": "#/entities/Repost" },
+      "description": "Unique repost attributions referencing original posts without duplicating media."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour story metadata."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "24-hour short avatar notes."
+    },
+    "/reels/{reelId}": {
+      "schema": { "$ref": "#/entities/Reel" },
+      "description": "Short vertical reels metadata."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Follow relationships between users."
+    },
+    "/colleges/{collegeId}": {
+      "schema": { "$ref": "#/entities/College" },
+      "description": "Public college Hub listings."
+    },
+    "/colleges/{collegeId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/HubMembership" },
+      "description": "Protected College Hub membership records."
+    },
+    "/colleges/{collegeId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Private college Hub posts gated strictly to verified members."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-private notification inbox."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "One-to-one conversations restricted to participants."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Individual messages restricted to conversation participants."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/Block" },
+      "description": "Private user block list records."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Safety and content reports readable only by reporter or admin."
+    }
+  }
+}
