@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Ban,
+  Bookmark,
   CheckCircle2,
   Clapperboard,
   Copy,
@@ -11,12 +12,14 @@ import {
   Lock,
   MessageCircle,
   Play,
+  Plus,
   Repeat2,
   Settings,
   Share2,
   X,
 } from 'lucide-react';
-import type { PostItem, ReelItem, UserProfile } from '../types/hub';
+import type { PostItem, ReelItem, StoryHighlight, UserProfile } from '../types/hub';
+import type { ProfileMoodState } from '../types/v3';
 import {
   FIELD_LIMITS,
   formatCompactCount,
@@ -26,6 +29,7 @@ import {
   type RepostViewEntry,
 } from '../utils/hubLogic';
 import { Avatar, ResilientImage } from './GlassUI';
+import { ProfileMoodBar } from './v3/ProfileMoodBar';
 
 type ProfileContentTab = 'posts' | 'reels' | 'reposts';
 
@@ -39,6 +43,15 @@ interface ProfileViewProps {
   posts: PostItem[];
   reels: ReelItem[];
   repostEntries: RepostViewEntry[];
+  allUsers?: UserProfile[];
+  followingIds?: string[];
+  highlights?: StoryHighlight[];
+  mood?: ProfileMoodState | null;
+  onSaveMood?: (mood: ProfileMoodState) => void;
+  onClearMood?: () => void;
+  onOpenHighlights?: (highlightId?: string) => void;
+  onOpenSaved?: () => void;
+  onRemoveFollower?: (userId: string) => void;
   onBack?: () => void;
   onToggleFollow: (userId: string) => void;
   onMessageUser: (user: UserProfile) => void;
@@ -67,6 +80,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   posts,
   reels,
   repostEntries,
+  allUsers = [],
+  followingIds = [],
+  highlights = [],
+  mood = null,
+  onSaveMood,
+  onClearMood,
+  onOpenHighlights,
+  onOpenSaved,
+  onRemoveFollower,
   onBack,
   onToggleFollow,
   onMessageUser,
@@ -86,11 +108,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [bio, setBio] = useState(profile.bio);
   const [website, setWebsite] = useState(profile.website || '');
   const [editError, setEditError] = useState('');
+  const [listModal, setListModal] = useState<'followers' | 'following' | null>(null);
 
   // Reset tab smoothly when switching to another profile
   useEffect(() => {
     setContentTab('posts');
   }, [profile.uid]);
+
+  useEffect(() => {
+    if (!editOpen && !listModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setEditOpen(false);
+        setListModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editOpen, listModal]);
 
   const openEdit = () => {
     setDisplayName(profile.displayName);
@@ -153,7 +188,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               type="button"
               onClick={onBack}
               aria-label="Go back"
-              className="h-9 w-9 rounded-full ice-orb-btn flex items-center justify-center text-slate-200 hover:text-white shrink-0"
+              className="h-9 w-9 ice-orb-btn flex items-center justify-center text-[#E8E6EE] hover:text-white shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -162,7 +197,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {profile.isPrivate && (
               <Lock className="h-3.5 w-3.5 text-[var(--hub-muted)] shrink-0" aria-label="Private account" />
             )}
-            <h1 className="font-[var(--font-display)] text-lg sm:text-xl font-bold tracking-[-0.02em] text-white truncate">
+            <h1 className="font-[var(--font-display)] text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#F2F0F5] truncate">
               {profile.username}
             </h1>
             {isHubVerified && (
@@ -176,22 +211,34 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <div className="flex items-center gap-1.5 shrink-0">
           {isMe ? (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label="Open settings"
-              className="h-9 w-9 rounded-full ice-orb-btn flex items-center justify-center text-slate-100 hover:text-[var(--hub-accent)]"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
+            <>
+              {onOpenSaved && (
+                <button
+                  type="button"
+                  onClick={onOpenSaved}
+                  aria-label="Open saved posts and collections"
+                  className="h-9 w-9 ice-orb-btn flex items-center justify-center text-[#F2F0F5] hover:text-[var(--hub-accent)]"
+                >
+                  <Bookmark className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                aria-label="Open settings"
+                className="h-9 w-9 ice-orb-btn flex items-center justify-center text-[#F2F0F5] hover:text-[var(--hub-accent)]"
+              >
+                <Settings className="h-4 w-4" />
+              </button>
+            </>
           ) : (
             <>
               <button
                 type="button"
                 onClick={() => onToggleBlock(profile.uid)}
                 aria-label={isBlocked ? `Unblock ${profile.displayName}` : `Block ${profile.displayName}`}
-                className={`h-9 w-9 rounded-full glass-control flex items-center justify-center transition ${
-                  isBlocked ? 'text-rose-300 border-rose-400/35' : 'text-slate-300 hover:text-rose-300'
+                className={`h-9 w-9 ice-orb-btn flex items-center justify-center transition ${
+                  isBlocked ? 'text-rose-300 border-rose-400/35' : 'text-[#C5C1CE] hover:text-rose-300'
                 }`}
               >
                 <Ban className="h-4 w-4" />
@@ -200,7 +247,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 type="button"
                 onClick={() => onReportUser(profile)}
                 aria-label={`Report ${profile.displayName}`}
-                className="h-9 w-9 rounded-full glass-control flex items-center justify-center text-slate-300 hover:text-rose-300 transition"
+                className="h-9 w-9 ice-orb-btn flex items-center justify-center text-[#C5C1CE] hover:text-rose-300 transition"
               >
                 <Flag className="h-4 w-4" />
               </button>
@@ -258,46 +305,54 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
             <div className="flex items-center gap-7 lg:gap-9 shrink-0 tabular-nums text-center">
               <div>
-                <div className="text-lg font-bold text-white leading-tight">
+                <div className="font-[var(--font-display)] text-xl font-bold text-[#F2F4F8] leading-tight">
                   {formatCompactCount(posts.length)}
                 </div>
-                <div className="text-xs text-[var(--hub-muted)] mt-0.5">Posts</div>
+                <div className="font-mono text-[11px] text-[var(--hub-muted)] mt-0.5">Posts</div>
               </div>
-              <div>
-                <div className="text-lg font-bold text-white leading-tight">
+              <button
+                type="button"
+                onClick={() => setListModal('followers')}
+                className="hover:opacity-80 transition rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50"
+              >
+                <div className="font-[var(--font-display)] text-xl font-bold text-[#F2F4F8] leading-tight">
                   {formatCompactCount(profile.followersCount)}
                 </div>
-                <div className="text-xs text-[var(--hub-muted)] mt-0.5">Followers</div>
-              </div>
-              <div>
-                <div className="text-lg font-bold text-white leading-tight">
+                <div className="font-mono text-[11px] text-[var(--hub-muted)] mt-0.5">Followers</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setListModal('following')}
+                className="hover:opacity-80 transition rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50"
+              >
+                <div className="font-[var(--font-display)] text-xl font-bold text-[#F2F4F8] leading-tight">
                   {formatCompactCount(profile.followingCount)}
                 </div>
-                <div className="text-xs text-[var(--hub-muted)] mt-0.5">Following</div>
-              </div>
+                <div className="font-mono text-[11px] text-[var(--hub-muted)] mt-0.5">Following</div>
+              </button>
             </div>
           </div>
 
           {/* Mobile compact stats triplet */}
           <div className="flex sm:hidden flex-1 items-center justify-around tabular-nums text-center">
             <div>
-              <div className="text-base font-bold text-white leading-tight">
+              <div className="font-[var(--font-display)] text-lg font-bold text-[#F2F4F8] leading-tight">
                 {formatCompactCount(posts.length)}
               </div>
-              <div className="text-[11px] text-[var(--hub-muted)] mt-0.5">Posts</div>
+              <div className="font-mono text-[10.5px] text-[var(--hub-muted)] mt-0.5">Posts</div>
             </div>
-            <div>
-              <div className="text-base font-bold text-white leading-tight">
+            <button type="button" onClick={() => setListModal('followers')}>
+              <div className="font-[var(--font-display)] text-lg font-bold text-[#F2F4F8] leading-tight">
                 {formatCompactCount(profile.followersCount)}
               </div>
-              <div className="text-[11px] text-[var(--hub-muted)] mt-0.5">Followers</div>
-            </div>
-            <div>
-              <div className="text-base font-bold text-white leading-tight">
+              <div className="font-mono text-[10.5px] text-[var(--hub-muted)] mt-0.5">Followers</div>
+            </button>
+            <button type="button" onClick={() => setListModal('following')}>
+              <div className="font-[var(--font-display)] text-lg font-bold text-[#F2F4F8] leading-tight">
                 {formatCompactCount(profile.followingCount)}
               </div>
-              <div className="text-[11px] text-[var(--hub-muted)] mt-0.5">Following</div>
-            </div>
+              <div className="font-mono text-[10.5px] text-[var(--hub-muted)] mt-0.5">Following</div>
+            </button>
           </div>
         </div>
 
@@ -329,22 +384,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
 
-        {/* Profile Action Buttons — Full-width equal pill glass buttons */}
+        {/* Profile Action Buttons — Asymmetric Gen-Z Editorial Controls */}
         {isMe ? (
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={openEdit}
-              className="min-h-[40px] rounded-full glass-control px-4 text-xs sm:text-sm font-medium text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] glass-control px-4 text-xs sm:text-[13px] font-semibold text-[#F2F0F5] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               Edit Profile
             </button>
             <button
               type="button"
               onClick={() => onShareProfile(profile)}
-              className="min-h-[40px] rounded-full glass-control px-4 text-xs sm:text-sm font-medium text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="min-h-[42px] hub-primary-btn px-4 text-xs sm:text-[13px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <Share2 className="h-3.5 w-3.5 text-[var(--hub-accent)]" />
+              <Share2 className="h-3.5 w-3.5 stroke-[2.25]" />
               Share Profile
             </button>
           </div>
@@ -353,8 +408,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onToggleFollow(profile.uid)}
-              className={`min-h-[40px] rounded-full px-4 text-xs sm:text-sm font-semibold inline-flex items-center justify-center transition whitespace-nowrap ${
-                isFollowing ? 'glass-control text-slate-100' : 'hub-primary-btn'
+              className={`min-h-[42px] px-4 text-xs sm:text-[13px] font-bold inline-flex items-center justify-center transition whitespace-nowrap ${
+                isFollowing ? 'glass-control text-[#F2F0F5]' : 'hub-primary-btn'
               }`}
             >
               {isFollowing ? 'Following' : 'Follow'}
@@ -363,29 +418,80 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               type="button"
               disabled={isBlocked}
               onClick={() => onMessageUser(profile)}
-              className="min-h-[40px] rounded-full glass-control px-4 text-xs sm:text-sm font-medium text-white inline-flex items-center justify-center gap-1.5 whitespace-nowrap disabled:opacity-40"
+              className="min-h-[42px] glass-control px-4 text-xs sm:text-[13px] font-semibold text-[#F2F0F5] inline-flex items-center justify-center gap-1.5 whitespace-nowrap disabled:opacity-40"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[var(--hub-accent)]" />
+              <MessageCircle className="h-3.5 w-3.5 text-[var(--hub-accent-3)]" />
               Message
             </button>
             <button
               type="button"
               onClick={() => onShareProfile(profile)}
               aria-label={`Share ${profile.displayName}'s profile`}
-              className="h-[40px] w-[40px] rounded-full glass-control flex items-center justify-center text-white shrink-0"
+              className="h-[42px] w-[42px] ice-orb-btn flex items-center justify-center text-[#F2F0F5] shrink-0"
             >
-              <Share2 className="h-3.5 w-3.5 text-[var(--hub-accent)]" />
+              <Share2 className="h-3.5 w-3.5 text-[var(--hub-accent-3)]" />
             </button>
           </div>
         )}
       </section>
 
-      {/* Instagram-Style 3-Tab Navigation Bar: Posts | Reels | Reposts */}
+      {/* Optional Temporary Profile Mood */}
+      {(mood || (isMe && onSaveMood)) && (
+        <ProfileMoodBar
+          mood={mood}
+          isMe={isMe}
+          onSaveMood={(next) => onSaveMood?.(next)}
+          onClearMood={() => onClearMood?.()}
+        />
+      )}
+
+      {/* Story Highlights Row */}
+      {(isMe || highlights.length > 0) && (
+        <section aria-label="Story highlights" className="px-1">
+          <div className="flex items-start gap-4 overflow-x-auto no-scrollbar pb-1">
+            {isMe && onOpenHighlights && (
+              <button
+                type="button"
+                onClick={() => onOpenHighlights()}
+                className="flex flex-col items-center gap-1.5 shrink-0 group focus-visible:outline-none"
+              >
+                <span className="h-[60px] w-[60px] rounded-full border border-dashed border-white/25 bg-white/[0.03] flex items-center justify-center text-[var(--hub-accent)] group-hover:border-[var(--hub-accent)]/70 transition">
+                  <Plus className="h-5 w-5" />
+                </span>
+                <span className="text-[11px] font-medium text-[var(--hub-muted)] group-hover:text-white">
+                  Highlight
+                </span>
+              </button>
+            )}
+            {highlights.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => onOpenHighlights?.(h.id)}
+                className="flex flex-col items-center gap-1.5 shrink-0 max-w-[70px] group focus-visible:outline-none"
+              >
+                <span
+                  className={`h-[60px] w-[60px] rounded-full p-[2px] bg-gradient-to-br ${h.coverTone} border border-white/25 flex items-center justify-center`}
+                >
+                  <span className="h-full w-full rounded-full bg-[#0c1018]/80 flex items-center justify-center text-xs font-mono font-bold text-white">
+                    {h.storyIds.length}
+                  </span>
+                </span>
+                <span className="text-[11px] font-medium text-[#D6D3DE] truncate w-full text-center">
+                  {h.title}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Editorial 3-Tab Bar: Posts | Reels | Reposts (AEVUM-inspired razor underline) */}
       <section aria-label="Profile content">
         <div
           role="tablist"
           aria-label="Profile tabs"
-          className="grid grid-cols-3 border-b border-white/12"
+          className="grid grid-cols-3 border-b border-white/[0.1]"
         >
           {tabs.map(({ id, label, icon: Icon }) => {
             const active = contentTab === id;
@@ -397,16 +503,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 aria-selected={active}
                 aria-label={label}
                 onClick={() => setContentTab(id)}
-                className={`relative h-12 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--hub-accent)]/50 ${
-                  active ? 'text-[var(--hub-accent)]' : 'text-[var(--hub-muted)] hover:text-white'
+                className={`hub-tab-editorial focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--hub-accent)]/50 ${
+                  active ? 'text-[#F2F0F5] font-semibold' : 'text-[var(--hub-muted)] hover:text-white font-medium'
                 }`}
               >
-                <Icon className="h-[19px] w-[19px]" />
+                <Icon className={`h-[17px] w-[17px] ${active ? 'text-[var(--hub-accent)]' : ''}`} />
+                <span className="hidden sm:inline">{label}</span>
                 {active && (
-                  <span
-                    className="absolute bottom-0 inset-x-4 sm:inset-x-10 h-[2px] rounded-full bg-[var(--hub-accent)] shadow-[0_0_10px_rgba(var(--hub-accent-rgb),0.55)]"
-                    aria-hidden="true"
-                  />
+                  <span className="hub-tab-editorial-bar" aria-hidden="true" />
                 )}
               </button>
             );
@@ -453,7 +557,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       type="button"
                       onClick={() => onSelectPost(post)}
                       aria-label={`Open post by ${post.authorName}`}
-                      className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl bg-[#071121] border border-white/[0.08] hover:border-[var(--hub-accent)]/40 transition-all text-left"
+                      className="group relative aspect-square overflow-hidden rounded-[6px] sm:rounded-[10px] bg-[#111016] border border-white/[0.06] hover:border-[var(--hub-accent)]/45 transition-all text-left"
                     >
                       {post.mediaType === 'image' && post.mediaUrl ? (
                         <ResilientImage
@@ -471,14 +575,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="h-full w-full p-2.5 sm:p-4 flex items-center justify-center bg-gradient-to-br from-[#0b1930] to-[#081224] text-[11px] sm:text-xs text-slate-200 text-center leading-snug">
+                        <div className="h-full w-full p-2.5 sm:p-4 flex items-center justify-center bg-gradient-to-br from-[#16141d] to-[#0e0d12] text-[11px] sm:text-xs text-[#E4E1EB] text-center leading-snug">
                           <span className="line-clamp-4">{post.caption}</span>
                         </div>
                       )}
 
                       {(hasMulti || isVideo) && (
                         <span
-                          className="absolute top-2 right-2 h-6 w-6 rounded-full bg-black/45 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white"
+                          className="absolute top-2 right-2 h-6 w-6 rounded-[6px_2px_6px_6px] bg-black/55 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white"
                           aria-hidden="true"
                         >
                           {isVideo ? <Play className="h-3 w-3 fill-current" /> : <Copy className="h-3 w-3" />}
@@ -506,7 +610,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     type="button"
                     onClick={() => onSelectReel(reel)}
                     aria-label={`Play reel by ${reel.authorName}`}
-                    className="group relative aspect-[9/16] overflow-hidden rounded-lg sm:rounded-xl bg-[#071121] border border-white/[0.08] hover:border-[var(--hub-accent)]/40 transition-all text-left"
+                    className="group relative aspect-[9/16] overflow-hidden rounded-[6px] sm:rounded-[10px] bg-[#111016] border border-white/[0.06] hover:border-[var(--hub-accent)]/45 transition-all text-left"
                   >
                     {reel.isVideoFile && reel.mediaUrl ? (
                       <video
@@ -524,9 +628,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         className="transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     )}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/15" />
-                    <div className="absolute bottom-2 left-2 right-2 flex items-center gap-1 text-white text-[11px] font-medium tabular-nums">
-                      <Play className="h-3 w-3 fill-current shrink-0" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center gap-1 text-white text-[11px] font-mono tabular-nums">
+                      <Play className="h-3 w-3 fill-current shrink-0 text-[var(--hub-accent)]" />
                       <span>{formatCompactCount(reel.viewsCount ?? reel.likesCount)}</span>
                     </div>
                   </button>
@@ -548,7 +652,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {repostEntries.map(({ repost, post }) => (
                 <div
                   key={repost.id}
-                  className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl bg-[#071121] border border-white/[0.08] hover:border-[var(--hub-accent)]/40 transition-all"
+                  className="group relative aspect-square overflow-hidden rounded-[6px] sm:rounded-[10px] bg-[#111016] border border-white/[0.06] hover:border-[var(--hub-accent)]/45 transition-all"
                 >
                   <button
                     type="button"
@@ -572,16 +676,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full p-2.5 sm:p-4 flex items-center justify-center bg-gradient-to-br from-[#0b1930] to-[#081224] text-[11px] sm:text-xs text-slate-200 text-center leading-snug">
+                      <div className="h-full w-full p-2.5 sm:p-4 flex items-center justify-center bg-gradient-to-br from-[#16141d] to-[#0e0d12] text-[11px] sm:text-xs text-[#E4E1EB] text-center leading-snug">
                         <span className="line-clamp-3">{post.caption}</span>
                       </div>
                     )}
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
                   </button>
 
-                  {/* Top-left repost icon */}
+                  {/* Top-right repost indicator */}
                   <span
-                    className="pointer-events-none absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-black/50 backdrop-blur-sm border border-[var(--hub-accent)]/40 flex items-center justify-center text-[var(--hub-accent)]"
+                    className="pointer-events-none absolute top-1.5 right-1.5 h-6 w-6 rounded-[6px_2px_6px_6px] bg-black/55 backdrop-blur-sm border border-[var(--hub-accent)]/45 flex items-center justify-center text-[var(--hub-accent)]"
                     aria-hidden="true"
                   >
                     <Repeat2 className="h-3 w-3" />
@@ -609,8 +713,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Edit profile"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditOpen(false);
+          }}
         >
-          <div className="glass-panel-strong liquid-modal-in w-full max-w-md rounded-[26px] p-6 space-y-4">
+          <div className="glass-panel-strong liquid-modal-in w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-[26px] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
                 Edit profile
@@ -693,18 +800,104 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditOpen(false)}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition"
+                  className="px-4 py-2 glass-control text-sm font-medium text-[#D8D5E0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full hub-primary-btn text-sm font-semibold"
+                  className="px-5 py-2 hub-primary-btn text-sm"
                 >
                   Save changes
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Followers / Following Directory Modal */}
+      {listModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#030710]/72 backdrop-blur-md p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={listModal === 'followers' ? 'Followers' : 'Following'}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setListModal(null);
+          }}
+        >
+          <div className="glass-panel-strong liquid-modal-in w-full sm:max-w-md rounded-t-[26px] sm:rounded-[26px] p-5 space-y-4 max-h-[75vh] flex flex-col">
+            <div className="flex items-center justify-between">
+              <h2 className="font-[var(--font-display)] text-base font-bold text-white capitalize">
+                {listModal}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setListModal(null)}
+                aria-label={`Close ${listModal} list`}
+                className="h-9 w-9 ice-orb-btn flex items-center justify-center text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto divide-y divide-white/[0.08] pr-1">
+              {listModal === 'followers' ? (
+                <p className="py-8 px-3 text-center text-xs text-[var(--hub-muted)] leading-relaxed">
+                  Individual follower records are not synced yet in this session, so HUB doesn&rsquo;t list unverified accounts as followers.
+                </p>
+              ) : !isMe ? (
+                <p className="py-8 px-3 text-center text-xs text-[var(--hub-muted)] leading-relaxed">
+                  Following list is only available for your own account in this preview.
+                </p>
+              ) : allUsers.filter((u) => followingIds.includes(u.uid)).length === 0 ? (
+                <p className="py-8 text-center text-xs text-[var(--hub-muted)]">
+                  Not following anyone yet.
+                </p>
+              ) : (
+                allUsers
+                  .filter((u) => followingIds.includes(u.uid))
+                  .map((user) => {
+                    const isF = followingIds.includes(user.uid);
+                    return (
+                      <div key={user.uid} className="py-2.5 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setListModal(null);
+                            onOpenAuthor(user.uid);
+                          }}
+                          className="flex items-center gap-3 min-w-0 text-left flex-1"
+                        >
+                          <Avatar
+                            initials={user.avatarInitials}
+                            tone={user.avatarTone}
+                            alt={user.displayName}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-white truncate">{user.displayName}</p>
+                            <p className="text-xs text-[var(--hub-muted)] truncate">@{user.username}</p>
+                          </div>
+                        </button>
+                        {user.uid !== profile.uid && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => onToggleFollow(user.uid)}
+                              className={`px-3 py-1.5 text-xs font-semibold shrink-0 ${
+                                isF ? 'glass-control text-slate-200' : 'hub-primary-btn'
+                              }`}
+                            >
+                              {isF ? 'Following' : 'Follow'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+              )}
+            </div>
           </div>
         </div>
       )}

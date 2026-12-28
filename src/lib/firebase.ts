@@ -73,17 +73,10 @@ export function handleFirestoreError(
 }
 
 export async function testConnection(): Promise<boolean> {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-    return true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-      return false;
-    }
-    // Permission-denied still confirms the backend responded online.
-    return true;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return false;
   }
+  return true;
 }
 
 export async function signInWithGoogle(): Promise<FirebaseUser> {

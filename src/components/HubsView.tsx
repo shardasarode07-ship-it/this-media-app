@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Clock,
   KeyRound,
   Lock,
+  LogOut,
   Mail,
+  Megaphone,
   Send,
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import type { CollegeHub, PostItem, RepostRecord, VerificationMethod } from '../types/hub';
+import type {
+  CollegeHub,
+  PostItem,
+  RepostRecord,
+  SavedCollection,
+  VerificationMethod,
+} from '../types/hub';
 import {
   FIELD_LIMITS,
   canAccessHubContent,
@@ -27,34 +36,61 @@ interface HubsViewProps {
   meId: string;
   hubs: CollegeHub[];
   reposts: RepostRecord[];
+  savedPostIds?: Set<string>;
+  followingIds?: Set<string>;
+  collections?: SavedCollection[];
   selectedHubId: string | null;
   onSelectHub: (hubId: string | null) => void;
   onVerifyHub: (hubId: string, method: VerificationMethod, status: 'verified' | 'pending') => void;
+  onLeaveHub?: (hubId: string) => void;
   onCreateHubPost: (hubId: string, caption: string) => void;
   onToggleLike: (postId: string, hubId?: string) => void;
-  onAddComment: (postId: string, text: string, hubId?: string) => void;
+  onAddComment: (postId: string, text: string, hubId?: string, parentCommentId?: string) => void;
+  onToggleCommentLike?: (postId: string, commentId: string, hubId?: string) => void;
+  onEditComment?: (postId: string, commentId: string, text: string, hubId?: string) => void;
+  onDeleteComment?: (postId: string, commentId: string, hubId?: string) => void;
+  onToggleSave?: (postId: string) => void;
+  onAddToCollection?: (collectionId: string, postId: string) => void;
+  onToggleFollow?: (userId: string) => void;
+  onHidePost?: (postId: string) => void;
+  onDeletePost?: (postId: string, hubId?: string) => void;
   onOpenRepost: (post: PostItem) => void;
   onShare: (post: PostItem) => void;
   onOpenAuthor: (userId: string) => void;
   onReportPost: (post: PostItem) => void;
+  onReportRepost?: (repostId: string) => void;
 }
 
 export const HubsView: React.FC<HubsViewProps> = ({
   meId,
   hubs,
   reposts,
+  savedPostIds,
+  followingIds,
+  collections,
   selectedHubId,
   onSelectHub,
   onVerifyHub,
+  onLeaveHub,
   onCreateHubPost,
   onToggleLike,
   onAddComment,
+  onToggleCommentLike,
+  onEditComment,
+  onDeleteComment,
+  onToggleSave,
+  onAddToCollection,
+  onToggleFollow,
+  onHidePost,
+  onDeletePost,
   onOpenRepost,
   onShare,
   onOpenAuthor,
   onReportPost,
+  onReportRepost,
 }) => {
-  const [innerTab, setInnerTab] = useState<'feed' | 'members'>('feed');
+  const [innerTab, setInnerTab] = useState<'feed' | 'announcements' | 'info' | 'members'>('feed');
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [method, setMethod] = useState<VerificationMethod>('email');
   const [emailInput, setEmailInput] = useState('');
   const [codeInput, setCodeInput] = useState('');
@@ -67,10 +103,10 @@ export const HubsView: React.FC<HubsViewProps> = ({
     return (
       <div className="space-y-6 pb-8 hub-view-enter">
         <div className="px-1">
-          <p className="text-xs font-medium tracking-wide text-[var(--hub-muted)]">
-            Verified campus communities
+          <p className="font-mono text-[11px] font-medium tracking-wide text-[var(--hub-muted)]">
+            verified campus communities
           </p>
-          <h1 className="mt-1 font-[var(--font-display)] text-[28px] sm:text-[32px] font-bold tracking-[-0.03em] text-white">
+          <h1 className="mt-1 font-[var(--font-display)] text-[30px] sm:text-[36px] font-bold tracking-[-0.04em] text-[#F2F0F5]">
             College Hubs
           </h1>
           <p className="mt-1 text-sm text-[var(--hub-muted)] max-w-xl">
@@ -78,7 +114,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {hubs.map((hub, idx) => {
             const isVerified = canAccessHubContent(hub.myStatus);
             const isPending = hub.myStatus === 'pending';
@@ -89,9 +125,10 @@ export const HubsView: React.FC<HubsViewProps> = ({
                 onClick={() => {
                   onSelectHub(hub.id);
                   setInnerTab('feed');
+                  setConfirmLeave(false);
                   setVerifyError('');
                 }}
-                className={`glass-panel rounded-[28px] overflow-hidden text-left group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 hover:-translate-y-0.5 ${
+                className={`glass-panel rounded-[20px] overflow-hidden text-left group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50 hover:-translate-y-0.5 ${
                   idx === 0 ? 'md:col-span-2 xl:col-span-1' : ''
                 }`}
               >
@@ -103,19 +140,19 @@ export const HubsView: React.FC<HubsViewProps> = ({
                     fallbackLabel={hub.shortName}
                     className="group-hover:scale-[1.03] transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/90 via-[#060914]/25 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080b12]/94 via-[#080b12]/30 to-transparent" />
                   <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                    <h2 className="font-[var(--font-display)] text-lg font-semibold leading-snug">
+                    <h2 className="font-[var(--font-display)] text-lg font-semibold leading-snug tracking-tight">
                       {hub.name}
                     </h2>
-                    <p className="text-xs text-slate-200/90">
+                    <p className="text-xs text-[#D6D3DE]">
                       {hub.city} · {hub.verifiedCountLabel}
                     </p>
                   </div>
                 </div>
 
                 <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                  <p className="text-sm text-slate-300/90 leading-relaxed">{hub.description}</p>
+                  <p className="text-sm text-[#C5C1CE] leading-relaxed">{hub.description}</p>
                   <div className="flex items-center justify-between pt-3 border-t border-white/[0.08] text-xs font-medium">
                     <span className={isVerified ? 'text-[var(--hub-accent)] flex items-center gap-1.5' : isPending ? 'text-amber-300 flex items-center gap-1.5' : 'text-[var(--hub-muted)] flex items-center gap-1.5'}>
                       {isVerified ? (
@@ -135,7 +172,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
                         </>
                       )}
                     </span>
-                    <span className="text-white group-hover:text-[var(--hub-accent)] transition-colors">
+                    <span className="font-semibold text-[#F2F0F5] group-hover:text-[var(--hub-accent)] transition-colors">
                       {isVerified ? 'Open Hub' : 'View Hub'}
                     </span>
                   </div>
@@ -167,7 +204,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
 
     if (method === 'invite_code') {
       if (!verifyInviteCode(codeInput, selectedHub.inviteCode)) {
-        setVerifyError(`Invalid invite code. For testing this Hub, use ${selectedHub.inviteCode}.`);
+        setVerifyError('Invalid invite code. Check with your campus administrator or verify via email.');
         return;
       }
       onVerifyHub(selectedHub.id, 'invite_code', 'verified');
@@ -206,7 +243,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
             aspectClass="aspect-[21/9]"
             fallbackLabel={selectedHub.shortName}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/90 via-[#060914]/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080b12]/92 via-[#080b12]/32 to-transparent" />
           <div className="absolute bottom-4 left-5 right-5 text-white">
             <h1 className="font-[var(--font-display)] text-2xl font-bold leading-tight">
               {selectedHub.name}
@@ -246,7 +283,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
       {!isVerified ? (
         <section className="glass-panel-strong rounded-3xl p-5 sm:p-7 space-y-5">
           <div className="flex items-start gap-3.5">
-            <div className="h-11 w-11 rounded-2xl hub-primary-btn text-white flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 hub-primary-btn flex items-center justify-center shrink-0">
               <Lock className="h-5 w-5" />
             </div>
             <div>
@@ -278,7 +315,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
           <div
             role="tablist"
             aria-label="Verification method"
-            className="grid grid-cols-3 gap-1 p-1 rounded-full glass-input"
+            className="grid grid-cols-3 gap-1 p-1 hub-seg-track"
           >
             <button
               type="button"
@@ -288,8 +325,8 @@ export const HubsView: React.FC<HubsViewProps> = ({
                 setMethod('email');
                 setVerifyError('');
               }}
-              className={`py-2 px-2 text-xs sm:text-sm font-medium rounded-full transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
-                method === 'email' ? 'hub-primary-btn text-white' : 'text-slate-300 hover:text-white'
+              className={`py-2 px-2 text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                method === 'email' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
               }`}
             >
               <Mail className="h-3.5 w-3.5 hidden sm:inline" />
@@ -303,8 +340,8 @@ export const HubsView: React.FC<HubsViewProps> = ({
                 setMethod('invite_code');
                 setVerifyError('');
               }}
-              className={`py-2 px-2 text-xs sm:text-sm font-medium rounded-full transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
-                method === 'invite_code' ? 'hub-primary-btn text-white' : 'text-slate-300 hover:text-white'
+              className={`py-2 px-2 text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                method === 'invite_code' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
               }`}
             >
               <KeyRound className="h-3.5 w-3.5 hidden sm:inline" />
@@ -318,8 +355,8 @@ export const HubsView: React.FC<HubsViewProps> = ({
                 setMethod('admin_approval');
                 setVerifyError('');
               }}
-              className={`py-2 px-2 text-xs sm:text-sm font-medium rounded-full transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
-                method === 'admin_approval' ? 'hub-primary-btn text-white' : 'text-slate-300 hover:text-white'
+              className={`py-2 px-2 text-xs sm:text-sm font-medium transition whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                method === 'admin_approval' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5 hidden sm:inline" />
@@ -363,10 +400,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
                   className="w-full glass-input rounded-xl px-4 py-2.5 text-sm font-mono uppercase tracking-wider text-white placeholder:text-slate-400"
                 />
                 <p className="mt-1.5 text-xs text-slate-400">
-                  Demo preview code for {selectedHub.shortName}:{' '}
-                  <span className="font-mono font-semibold text-sky-300">
-                    {selectedHub.inviteCode}
-                  </span>
+                  Enter the invitation code issued by your {selectedHub.shortName} Hub administrator.
                 </p>
               </div>
             )}
@@ -385,7 +419,7 @@ export const HubsView: React.FC<HubsViewProps> = ({
 
             <button
               type="submit"
-              className="rounded-xl hub-primary-btn px-5 py-2.5 text-sm font-semibold whitespace-nowrap"
+              className="hub-primary-btn px-5 py-2.5 text-sm font-semibold whitespace-nowrap"
             >
               {method === 'admin_approval' ? 'Request Hub approval' : 'Verify & join Hub'}
             </button>
@@ -394,32 +428,122 @@ export const HubsView: React.FC<HubsViewProps> = ({
       ) : (
         <div className="space-y-5">
           {/* Verified sub-tabs */}
-          <div className="flex items-center gap-1 p-1 rounded-full glass-input w-fit">
+          <div className="flex items-center gap-1 p-1 hub-seg-track overflow-x-auto no-scrollbar max-w-full">
             <button
               type="button"
               onClick={() => setInnerTab('feed')}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
-                innerTab === 'feed' ? 'hub-primary-btn text-white' : 'text-slate-300 hover:text-white'
+              className={`px-3.5 py-2 text-xs sm:text-sm font-medium transition-[transform,filter] duration-100 whitespace-nowrap shrink-0 ${
+                innerTab === 'feed' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
               }`}
             >
-              Community feed
+              Feed
+            </button>
+            <button
+              type="button"
+              onClick={() => setInnerTab('announcements')}
+              className={`px-3.5 py-2 text-xs sm:text-sm font-medium transition-[transform,filter] duration-100 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                innerTab === 'announcements' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
+              }`}
+            >
+              <Megaphone className="h-3.5 w-3.5" />
+              Announcements
             </button>
             <button
               type="button"
               onClick={() => setInnerTab('members')}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition whitespace-nowrap flex items-center gap-1.5 ${
-                innerTab === 'members' ? 'hub-primary-btn text-white' : 'text-slate-300 hover:text-white'
+              className={`px-3.5 py-2 text-xs sm:text-sm font-medium transition-[transform,filter] duration-100 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                innerTab === 'members' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
               }`}
             >
-              <Users className="h-4 w-4" />
+              <Users className="h-3.5 w-3.5" />
               Members ({selectedHub.members.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setInnerTab('info')}
+              className={`px-3.5 py-2 text-xs sm:text-sm font-medium transition-[transform,filter] duration-100 whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                innerTab === 'info' ? 'hub-primary-btn' : 'rounded-[8px_3px_8px_3px] text-[#B8B4C2] hover:text-white'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Rules
             </button>
           </div>
 
-          {innerTab === 'feed' ? (
+          {innerTab === 'announcements' ? (
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Megaphone className="h-4 w-4 text-[var(--hub-accent)]" />
+                Campus announcements
+              </div>
+              <div className="space-y-3 text-sm text-slate-300">
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-1">
+                  <p className="font-semibold text-white">Welcome to {selectedHub.name}</p>
+                  <p className="text-xs leading-relaxed text-[var(--hub-muted)]">
+                    Share study notes, project critiques, club schedules, and campus finds with verified @{selectedHub.domain} peers.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-1">
+                  <p className="font-semibold text-white">Verified-only visibility</p>
+                  <p className="text-xs leading-relaxed text-[var(--hub-muted)]">
+                    All community posts and the member directory stay private inside this Hub. Use Report on any post that breaks campus rules.
+                  </p>
+                </div>
+              </div>
+            </section>
+          ) : innerTab === 'info' ? (
+            <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <BookOpen className="h-4 w-4 text-[var(--hub-accent-2)]" />
+                Community guidelines
+              </div>
+              <ol className="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <li>Keep discussions respectful and relevant to {selectedHub.shortName} students.</li>
+                <li>Never share private addresses, exams, or unauthorized personal contact info.</li>
+                <li>Credit original authors when sharing notes, photography, or design work.</li>
+                <li>Report spam or harassment using the post menu so moderators can review it.</li>
+              </ol>
+              {onLeaveHub && (
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
+                  <p className="text-xs text-[var(--hub-muted)]">Leave this Hub and re-verify later to return.</p>
+                  {confirmLeave ? (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmLeave(false)}
+                        className="px-3 py-1.5 glass-control text-xs text-slate-200"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onLeaveHub(selectedHub.id);
+                          setConfirmLeave(false);
+                          setInnerTab('feed');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-xs font-semibold text-rose-200"
+                      >
+                        Confirm leave
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmLeave(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-rose-500/15 text-xs font-medium text-rose-300 transition"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Leave Hub
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          ) : innerTab === 'feed' ? (
             <>
-              <form onSubmit={handleCreatePost} className="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
-                <label htmlFor="hub-post-input" className="block text-xs font-medium text-slate-300">
+              <form onSubmit={handleCreatePost} className="glass-panel rounded-[20px] p-4 sm:p-5 space-y-3">
+                <label htmlFor="hub-post-input" className="block text-xs font-medium text-[#B8B4C2]">
                   Post to {selectedHub.shortName} members only
                 </label>
                 <div className="flex items-center gap-2">
@@ -430,13 +554,13 @@ export const HubsView: React.FC<HubsViewProps> = ({
                     value={postDraft}
                     onChange={(e) => setPostDraft(e.target.value)}
                     placeholder="Share a campus update, study group, or question..."
-                    className="flex-1 glass-input rounded-full px-4 py-2.5 text-sm text-white placeholder:text-slate-400"
+                    className="flex-1 glass-input rounded-[14px_6px_14px_14px] px-4 py-2.5 text-sm text-[#F2F0F5] placeholder:text-[#7E7A8B]"
                   />
                   <button
                     type="submit"
                     disabled={!postDraft.trim()}
                     aria-label="Publish Hub post"
-                    className="min-h-[42px] px-4 rounded-full hub-primary-btn text-sm font-medium flex items-center gap-1.5 disabled:opacity-40 whitespace-nowrap"
+                    className="min-h-[42px] px-4 hub-primary-btn text-sm flex items-center gap-1.5 disabled:opacity-40 whitespace-nowrap"
                   >
                     <Send className="h-4 w-4" />
                     Post
@@ -449,14 +573,27 @@ export const HubsView: React.FC<HubsViewProps> = ({
                   <PostCard
                     key={post.id}
                     post={post}
+                    currentUserId={meId}
+                    isSaved={savedPostIds?.has(post.id)}
+                    isFollowingAuthor={followingIds?.has(post.authorId)}
+                    collections={collections}
                     repostsCount={countPostReposts(post.id, reposts)}
                     repostedByMe={hasUserReposted(meId, post.id, reposts)}
                     onToggleLike={onToggleLike}
                     onAddComment={onAddComment}
+                    onToggleCommentLike={onToggleCommentLike}
+                    onEditComment={onEditComment}
+                    onDeleteComment={onDeleteComment}
+                    onToggleSave={onToggleSave}
+                    onAddToCollection={onAddToCollection}
+                    onToggleFollow={onToggleFollow}
+                    onHidePost={onHidePost}
+                    onDeletePost={onDeletePost}
                     onOpenRepost={onOpenRepost}
                     onShare={onShare}
                     onOpenAuthor={onOpenAuthor}
                     onReportPost={onReportPost}
+                    onReportRepost={onReportRepost}
                   />
                 ))}
               </div>

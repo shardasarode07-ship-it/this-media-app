@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export const PWAInstallButton: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  useEffect(() => {
+    if (!showIOSGuide) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowIOSGuide(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showIOSGuide]);
 
   if (isInstalled) return null;
 
@@ -13,7 +22,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="w-full flex items-center justify-center gap-2 rounded-xl hub-primary-btn px-4 py-2.5 text-sm font-medium whitespace-nowrap"
+        className="w-full flex items-center justify-center gap-2 hub-primary-btn px-4 py-2.5 text-sm whitespace-nowrap"
       >
         <Download className="h-4 w-4" />
         Install HUB app
@@ -33,7 +42,15 @@ export const PWAInstallButton: React.FC = () => {
           Install on iPhone or iPad
         </button>
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03050d]/70 backdrop-blur-md p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Install hub guide"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#03050d]/70 backdrop-blur-md p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowIOSGuide(false);
+            }}
+          >
             <div className="glass-panel-strong w-full max-w-sm rounded-3xl p-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-semibold text-white">Install hub.</h3>

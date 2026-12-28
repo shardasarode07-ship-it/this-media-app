@@ -339,3 +339,231 @@ test('repost helpers enforce uniqueness, privacy, blocks, and deleted-post safet
   assert.equal(normalizeWebsiteUrl('not a url'), null);
 });
 
+test('notes enforce audience privacy, close friends, blocks, expiry, and clip bounds', async () => {
+  const {
+    canViewNote,
+    clampMusicClipStart,
+    formatRemainingExpiry,
+    getVisibleNotes,
+  } = await import('./hubLogic');
+
+  const now = 1_800_000_000_000;
+  const baseNotes = [
+    {
+      id: 'n-me',
+      authorId: 'user-me',
+      audience: 'close_friends' as const,
+      createdAtMs: now - 10_000,
+      expiresAtMs: now + TWENTY_FOUR_HOURS_MS,
+    },
+    {
+      id: 'n-mutual',
+      authorId: 'user-devon',
+      audience: 'mutual_followers' as const,
+      createdAtMs: now - 20_000,
+      expiresAtMs: now + 3600_000,
+    },
+    {
+      id: 'n-nonmutual',
+      authorId: 'user-stranger',
+      audience: 'mutual_followers' as const,
+      createdAtMs: now - 25_000,
+      expiresAtMs: now + 3600_000,
+    },
+    {
+      id: 'n-cf-allowed',
+      authorId: 'user-maya',
+      audience: 'close_friends' as const,
+      createdAtMs: now - 30_000,
+      expiresAtMs: now + 3600_000,
+    },
+    {
+      id: 'n-cf-denied',
+      authorId: 'user-devon',
+      audience: 'close_friends' as const,
+      createdAtMs: now - 35_000,
+      expiresAtMs: now + 3600_000,
+    },
+    {
+      id: 'n-blocked',
+      authorId: 'user-blocked',
+      audience: 'mutual_followers' as const,
+      createdAtMs: now - 40_000,
+      expiresAtMs: now + 3600_000,
+    },
+    {
+      id: 'n-expired',
+      authorId: 'user-maya',
+      audience: 'mutual_followers' as const,
+      createdAtMs: now - TWENTY_FOUR_HOURS_MS - 1000,
+      expiresAtMs: now - 1000,
+    },
+  ];
+
+  const visible = getVisibleNotes({
+    notes: baseNotes,
+    viewerId: 'user-me',
+    mutualFollowerIds: ['user-maya', 'user-devon', 'user-blocked'],
+    closeFriendAuthorIds: ['user-maya'],
+    blockedIds: ['user-blocked'],
+    nowMs: now,
+  });
+
+  assert.deepEqual(
+    visible.map((n) => n.id),
+    ['n-me', 'n-mutual', 'n-cf-allowed'],
+  );
+
+  assert.equal(
+    canViewNote({
+      note: baseNotes[4],
+      viewerId: 'user-me',
+      mutualFollowerIds: new Set(['user-devon']),
+      closeFriendAuthorIds: new Set(['user-maya']),
+      blockedIds: new Set(),
+      nowMs: now,
+    }),
+    false,
+  );
+
+  assert.equal(clampMusicClipStart(-5, 36, 15), 0);
+  assert.equal(clampMusicClipStart(12, 36, 15), 12);
+  assert.equal(clampMusicClipStart(99, 36, 15), 21);
+  assert.equal(formatRemainingExpiry(now + 2 * 3600_000 + 5_000, now), '2h left');
+  assert.equal(formatRemainingExpiry(now + 25 * 60_000, now), '25m left');
+  assert.equal(formatRemainingExpiry(now - 1000, now), 'Expired');
+});
+
+test('chat helpers format dates, sizes, durations, waveforms, and toggle reactions', async () => {
+  const {
+    formatAudioDuration,
+    formatChatDateSeparator,
+    formatFileSize,
+    generateWaveformSamples,
+    shouldShowDateSeparator,
+    toggleMessageReaction,
+  } = await import('./hubLogic');
+
+  assert.equal(formatFileSize(0), '');
+  assert.equal(formatFileSize(512), '512 B');
+  assert.equal(formatFileSize(2048), '2 KB');
+  assert.equal(formatFileSize(2.5 * 1024 * 1024), '2.5 MB');
+
+  assert.equal(formatAudioDuration(0), '0:00');
+  assert.equal(formatAudioDuration(9), '0:09');
+  assert.equal(formatAudioDuration(75), '1:15');
+
+  const todayNoon = new Date(2026, 11, 25, 12, 0, 0).getTime();
+  const todayMorning = new Date(2026, 11, 25, 10, 30, 0).getTime();
+  const yesterdayEvening = new Date(2026, 11, 24, 18, 15, 0).getTime();
+  assert.match(formatChatDateSeparator(todayMorning, todayNoon), /^Today, 10:30 AM$/);
+  assert.match(formatChatDateSeparator(yesterdayEvening, todayNoon), /^Yesterday, 6:15 PM$/);
+
+  assert.equal(shouldShowDateSeparator(null, todayNoon), true);
+  assert.equal(shouldShowDateSeparator(todayMorning, todayMorning + 5 * 60_000), false);
+  assert.equal(shouldShowDateSeparator(todayMorning, todayNoon), true);
+  assert.equal(shouldShowDateSeparator(yesterdayEvening, todayMorning), true);
+
+  let reactions: Array<{ emoji: string; userIds: string[] }> = toggleMessageReaction(undefined, '❤️', 'user-me');
+  assert.deepEqual(reactions, [{ emoji: '❤️', userIds: ['user-me'] }]);
+  reactions = toggleMessageReaction(reactions, '❤️', 'user-maya');
+  assert.deepEqual(reactions, [{ emoji: '❤️', userIds: ['user-me', 'user-maya'] }]);
+  reactions = toggleMessageReaction(reactions, '✨', 'user-me');
+  assert.equal(reactions.length, 2);
+  reactions = toggleMessageReaction(reactions, '❤️', 'user-me');
+  assert.deepEqual(reactions[0], { emoji: '❤️', userIds: ['user-maya'] });
+  reactions = toggleMessageReaction(reactions, '❤️', 'user-maya');
+  assert.deepEqual(reactions, [{ emoji: '✨', userIds: ['user-me'] }]);
+
+  const wave = generateWaveformSamples(3, 24);
+  assert.equal(wave.length, 24);
+  assert.ok(wave.every((v) => v >= 0.15 && v <= 1));
+});
+
+test('hashtag extraction, story progress clamping, and ID toggling behave deterministically', async () => {
+  const { computeStoryProgressPct, extractHashtags, toggleIdInList } = await import('./hubLogic');
+
+  const tags = extractHashtags([
+    'Golden hour #campus #Campus #architecture_101',
+    'Studio night #architecture_101 #design',
+    'No tags here #a',
+  ]);
+  assert.deepEqual(tags, [
+    { tag: 'architecture_101', count: 2 },
+    { tag: 'campus', count: 1 },
+    { tag: 'design', count: 1 },
+  ]);
+
+  assert.equal(computeStoryProgressPct(0, 6000), 0);
+  assert.equal(computeStoryProgressPct(3000, 6000), 50);
+  assert.equal(computeStoryProgressPct(9000, 6000), 100);
+  assert.equal(computeStoryProgressPct(-200, 6000), 0);
+  assert.equal(computeStoryProgressPct(1000, 0), 0);
+
+  assert.deepEqual(toggleIdInList(['p1'], 'p2'), ['p1', 'p2']);
+  assert.deepEqual(toggleIdInList(['p1', 'p2'], 'p1'), ['p2']);
+});
+
+test('V2 video story sync, media validation, and story filtering behave safely', async () => {
+  const {
+    MAX_IMAGE_UPLOAD_BYTES,
+    MAX_VIDEO_UPLOAD_BYTES,
+    filterStoriesForViewer,
+    syncVideoStoryProgress,
+    validateCreateMediaFile,
+  } = await import('./hubLogic');
+
+  assert.equal(syncVideoStoryProgress(2.5, 10), 25);
+  assert.equal(syncVideoStoryProgress(15, 10), 100);
+  assert.equal(syncVideoStoryProgress(2, 0), 0);
+  assert.equal(syncVideoStoryProgress(-1, 10), 0);
+
+  assert.deepEqual(validateCreateMediaFile({ type: 'image/png', size: 1024 }, 'post'), {
+    ok: true,
+    kind: 'image',
+  });
+  assert.equal(
+    validateCreateMediaFile({ type: 'image/png', size: MAX_IMAGE_UPLOAD_BYTES + 1 }, 'story').ok,
+    false,
+  );
+  assert.equal(
+    validateCreateMediaFile({ type: 'video/mp4', size: MAX_VIDEO_UPLOAD_BYTES + 1 }, 'reel').ok,
+    false,
+  );
+  assert.equal(validateCreateMediaFile({ type: 'application/pdf', size: 512 }, 'post').ok, false);
+  assert.equal(validateCreateMediaFile({ type: 'image/png', size: 512 }, 'note').ok, false);
+
+  const now = 1_000_000;
+  const items = [
+    { id: 's1', authorId: 'me', expiresAtMs: now + 5000 },
+    { id: 's2', authorId: 'me', expiresAtMs: now + 5000, archived: true },
+    { id: 's3', authorId: 'u2', expiresAtMs: now - 10 },
+    { id: 's4', authorId: 'blocked', expiresAtMs: now + 5000 },
+    { id: 's5', authorId: 'muted_author', expiresAtMs: now + 5000 },
+    { id: 's6', authorId: 'friend', expiresAtMs: now + 5000 },
+  ];
+  const visible = filterStoriesForViewer(items, 'me', ['blocked'], ['muted_author'], now);
+  assert.deepEqual(
+    visible.map((s) => s.id),
+    ['s1', 's6'],
+  );
+
+  const audienceItems = [
+    { id: 'cf-mine', authorId: 'me', expiresAtMs: now + 5000, audience: 'close_friends' as const },
+    { id: 'cf-allowed', authorId: 'bestie', expiresAtMs: now + 5000, audience: 'close_friends' as const },
+    { id: 'cf-denied', authorId: 'acquaintance', expiresAtMs: now + 5000, audience: 'close_friends' as const },
+    { id: 'pub', authorId: 'acquaintance', expiresAtMs: now + 5000, audience: 'everyone' as const },
+  ];
+  const audienceVisible = filterStoriesForViewer(
+    audienceItems,
+    'me',
+    [],
+    [],
+    now,
+    ['bestie'],
+  );
+  assert.deepEqual(
+    audienceVisible.map((s) => s.id),
+    ['cf-mine', 'cf-allowed', 'pub'],
+  );
+});

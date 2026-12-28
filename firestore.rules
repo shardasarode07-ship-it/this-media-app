@@ -57,12 +57,26 @@ service cloud.firestore {
 
     function isValidUserPrivate(data) {
       return data.keys().hasAll(['uid', 'messagePermission', 'minorSafeDefaults', 'hideCollegePublicly'])
-        && data.keys().hasOnly(['uid', 'email', 'messagePermission', 'minorSafeDefaults', 'hideCollegePublicly', 'notifyLikes', 'notifyComments', 'notifyFollows', 'notifyHubs', 'notifyMessages', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'messagePermission', 'minorSafeDefaults', 'hideCollegePublicly', 'notifyLikes', 'notifyComments', 'notifyFollows', 'notifyHubs', 'notifyMessages', 'notifyStories', 'notifyReels', 'activityStatus', 'readReceipts', 'storyReplies', 'commentPermission', 'hiddenStoryFromIds', 'mutedIds', 'restrictedIds', 'updatedAt'])
         && isValidId(data.uid)
         && (!('email' in data) || (data.email is string && data.email.size() <= 160))
         && data.messagePermission in ['following', 'hub_members', 'requests']
         && data.minorSafeDefaults is bool
-        && data.hideCollegePublicly is bool;
+        && data.hideCollegePublicly is bool
+        && (!('notifyLikes' in data) || data.notifyLikes is bool)
+        && (!('notifyComments' in data) || data.notifyComments is bool)
+        && (!('notifyFollows' in data) || data.notifyFollows is bool)
+        && (!('notifyHubs' in data) || data.notifyHubs is bool)
+        && (!('notifyMessages' in data) || data.notifyMessages is bool)
+        && (!('notifyStories' in data) || data.notifyStories is bool)
+        && (!('notifyReels' in data) || data.notifyReels is bool)
+        && (!('activityStatus' in data) || data.activityStatus is bool)
+        && (!('readReceipts' in data) || data.readReceipts is bool)
+        && (!('storyReplies' in data) || data.storyReplies in ['everyone', 'followers', 'off'])
+        && (!('commentPermission' in data) || data.commentPermission in ['everyone', 'following', 'off'])
+        && (!('hiddenStoryFromIds' in data) || (data.hiddenStoryFromIds is list && data.hiddenStoryFromIds.size() <= 200))
+        && (!('mutedIds' in data) || (data.mutedIds is list && data.mutedIds.size() <= 200))
+        && (!('restrictedIds' in data) || (data.restrictedIds is list && data.restrictedIds.size() <= 200));
     }
 
     function isValidPost(data) {
@@ -102,28 +116,38 @@ service cloud.firestore {
 
     function isValidStory(data) {
       return data.keys().hasAll(['id', 'authorId', 'authorUsername', 'mediaType', 'createdAtMs', 'expiresAtMs'])
-        && data.keys().hasOnly(['id', 'authorId', 'authorUsername', 'caption', 'mediaUrl', 'mediaType', 'createdAtMs', 'expiresAtMs'])
+        && data.keys().hasOnly(['id', 'authorId', 'authorUsername', 'caption', 'mediaUrl', 'mediaType', 'audience', 'createdAtMs', 'expiresAtMs'])
         && isValidId(data.id)
         && isValidId(data.authorId)
         && data.authorUsername is string && data.authorUsername.size() <= 30
         && (!('caption' in data) || (data.caption is string && data.caption.size() <= 180))
         && (!('mediaUrl' in data) || (data.mediaUrl is string && data.mediaUrl.size() <= 500))
         && data.mediaType in ['image', 'video']
+        && (!('audience' in data) || data.audience in ['everyone', 'close_friends'])
         && data.createdAtMs is number
         && data.expiresAtMs is number
-        && data.expiresAtMs > data.createdAtMs;
+        && data.expiresAtMs > data.createdAtMs
+        && data.expiresAtMs <= data.createdAtMs + 86460000;
     }
 
     function isValidNote(data) {
-      return data.keys().hasAll(['id', 'authorId', 'authorUsername', 'text', 'createdAtMs', 'expiresAtMs'])
-        && data.keys().hasOnly(['id', 'authorId', 'authorUsername', 'text', 'createdAtMs', 'expiresAtMs'])
+      return data.keys().hasAll(['id', 'authorId', 'authorUsername', 'text', 'audience', 'createdAtMs', 'expiresAtMs'])
+        && data.keys().hasOnly(['id', 'authorId', 'authorUsername', 'text', 'audience', 'musicTrackId', 'musicTitle', 'musicArtist', 'musicClipStartSec', 'musicClipDurationSec', 'createdAtMs', 'expiresAtMs'])
         && isValidId(data.id)
         && isValidId(data.authorId)
         && data.authorUsername is string && data.authorUsername.size() <= 30
-        && data.text is string && data.text.size() >= 1 && data.text.size() <= 60
-        && data.createdAtMs is number
+        && data.text is string && data.text.size() <= 60
+        && (data.text.size() >= 1 || ('musicTrackId' in data && data.musicTrackId is string && data.musicTrackId.size() >= 1))
+        && data.audience in ['mutual_followers', 'close_friends']
+        && (!('musicTrackId' in data) || (isValidId(data.musicTrackId) && data.musicTrackId.size() <= 128))
+        && (!('musicTitle' in data) || (data.musicTitle is string && data.musicTitle.size() <= 80))
+        && (!('musicArtist' in data) || (data.musicArtist is string && data.musicArtist.size() <= 80))
+        && (!('musicClipStartSec' in data) || (data.musicClipStartSec is number && data.musicClipStartSec >= 0 && data.musicClipStartSec <= 300))
+        && (!('musicClipDurationSec' in data) || (data.musicClipDurationSec is number && data.musicClipDurationSec >= 1 && data.musicClipDurationSec <= 30))
+        && data.createdAtMs is number && data.createdAtMs > 0
         && data.expiresAtMs is number
-        && data.expiresAtMs > data.createdAtMs;
+        && data.expiresAtMs > data.createdAtMs
+        && data.expiresAtMs <= data.createdAtMs + 86460000;
     }
 
     function isValidReel(data) {
@@ -151,32 +175,78 @@ service cloud.firestore {
     }
 
     function isValidNotification(data) {
-      return data.keys().hasAll(['id', 'recipientId', 'actorName', 'type', 'text', 'read'])
-        && data.keys().hasOnly(['id', 'recipientId', 'actorName', 'type', 'text', 'read', 'createdAt'])
+      return data.keys().hasAll(['id', 'recipientId', 'actorId', 'actorName', 'type', 'text', 'read'])
+        && data.keys().hasOnly(['id', 'recipientId', 'actorId', 'actorName', 'type', 'text', 'read', 'targetId', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.recipientId)
+        && isValidId(data.actorId)
         && data.actorName is string && data.actorName.size() <= 60
-        && data.type in ['like', 'comment', 'follow', 'hub', 'message', 'request', 'repost']
+        && data.type in ['like', 'comment', 'follow', 'hub', 'message', 'request', 'repost', 'story']
         && data.text is string && data.text.size() <= 240
+        && (!('targetId' in data) || isValidId(data.targetId))
         && data.read is bool;
     }
 
     function isValidConversation(data) {
       return data.keys().hasAll(['id', 'senderId', 'recipientId', 'status', 'lastMessage'])
-        && data.keys().hasOnly(['id', 'senderId', 'recipientId', 'status', 'lastMessage', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'senderId', 'recipientId', 'status', 'lastMessage', 'pinned', 'archived', 'muted', 'disappearing', 'updatedAt'])
         && isValidId(data.id)
         && isValidId(data.senderId)
         && isValidId(data.recipientId)
         && data.status in ['active', 'request', 'declined']
-        && data.lastMessage is string && data.lastMessage.size() <= 300;
+        && data.lastMessage is string && data.lastMessage.size() <= 300
+        && (!('pinned' in data) || data.pinned is bool)
+        && (!('archived' in data) || data.archived is bool)
+        && (!('muted' in data) || data.muted is bool)
+        && (!('disappearing' in data) || data.disappearing in ['off', '24h', '7d', '30d']);
+    }
+
+    function isValidConversationSettings(data) {
+      return data.keys().hasAll(['userId', 'themeId', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'themeId', 'backgroundId', 'outgoingColor', 'incomingColor', 'accentColor', 'glassTransparency', 'bubbleTransparency', 'blurIntensity', 'borderIntensity', 'glowIntensity', 'ambientLighting', 'bubbleRoundness', 'fontSize', 'fontStyle', 'density', 'muted', 'notifyMessages', 'notifyCalls', 'notifyPreviews', 'notifySound', 'readReceipts', 'onlineStatus', 'typingIndicator', 'restricted', 'disappearing', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.themeId in ['hub_default', 'midnight', 'violet_mist', 'ice_crystal', 'aurora', 'minimal_black', 'custom']
+        && (!('backgroundId' in data) || (data.backgroundId is string && data.backgroundId.size() <= 40))
+        && (!('outgoingColor' in data) || (data.outgoingColor is string && data.outgoingColor.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')))
+        && (!('incomingColor' in data) || (data.incomingColor is string && data.incomingColor.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')))
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')))
+        && (!('glassTransparency' in data) || (data.glassTransparency is number && data.glassTransparency >= 0.3 && data.glassTransparency <= 1))
+        && (!('bubbleTransparency' in data) || (data.bubbleTransparency is number && data.bubbleTransparency >= 0.3 && data.bubbleTransparency <= 1))
+        && (!('blurIntensity' in data) || (data.blurIntensity is number && data.blurIntensity >= 0 && data.blurIntensity <= 40))
+        && (!('borderIntensity' in data) || (data.borderIntensity is number && data.borderIntensity >= 0 && data.borderIntensity <= 0.6))
+        && (!('glowIntensity' in data) || (data.glowIntensity is number && data.glowIntensity >= 0 && data.glowIntensity <= 0.6))
+        && (!('ambientLighting' in data) || data.ambientLighting is bool)
+        && (!('bubbleRoundness' in data) || (data.bubbleRoundness is number && data.bubbleRoundness >= 6 && data.bubbleRoundness <= 32))
+        && (!('fontSize' in data) || (data.fontSize is number && data.fontSize >= 11 && data.fontSize <= 22))
+        && (!('fontStyle' in data) || data.fontStyle in ['dm_sans', 'bricolage', 'system', 'mono'])
+        && (!('density' in data) || data.density in ['compact', 'comfortable', 'spacious'])
+        && (!('muted' in data) || data.muted is bool)
+        && (!('notifyMessages' in data) || data.notifyMessages is bool)
+        && (!('notifyCalls' in data) || data.notifyCalls is bool)
+        && (!('notifyPreviews' in data) || data.notifyPreviews is bool)
+        && (!('notifySound' in data) || data.notifySound is bool)
+        && (!('readReceipts' in data) || data.readReceipts is bool)
+        && (!('onlineStatus' in data) || data.onlineStatus is bool)
+        && (!('typingIndicator' in data) || data.typingIndicator is bool)
+        && (!('restricted' in data) || data.restricted is bool)
+        && (!('disappearing' in data) || data.disappearing in ['off', '24h', '7d', '30d']);
     }
 
     function isValidMessage(data) {
       return data.keys().hasAll(['id', 'senderId', 'text'])
-        && data.keys().hasOnly(['id', 'senderId', 'text', 'createdAt'])
+        && data.keys().hasOnly(['id', 'senderId', 'text', 'status', 'pinned', 'saved', 'forwardedFrom', 'editedAtMs', 'expiresAtMs', 'replyToNoteText', 'replyToNoteMusic', 'createdAtMs', 'createdAt'])
         && isValidId(data.id)
         && isValidId(data.senderId)
-        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000;
+        && data.text is string && data.text.size() <= 1000
+        && (!('status' in data) || data.status in ['sent', 'delivered', 'read'])
+        && (!('pinned' in data) || data.pinned is bool)
+        && (!('saved' in data) || data.saved is bool)
+        && (!('forwardedFrom' in data) || (data.forwardedFrom is string && data.forwardedFrom.size() <= 60))
+        && (!('editedAtMs' in data) || (data.editedAtMs is number && data.editedAtMs > 0))
+        && (!('expiresAtMs' in data) || (data.expiresAtMs is number && data.expiresAtMs > 0))
+        && (!('replyToNoteText' in data) || (data.replyToNoteText is string && data.replyToNoteText.size() <= 60))
+        && (!('replyToNoteMusic' in data) || (data.replyToNoteMusic is string && data.replyToNoteMusic.size() <= 120))
+        && (!('createdAtMs' in data) || (data.createdAtMs is number && data.createdAtMs > 0));
     }
 
     function isValidReport(data) {
@@ -212,7 +282,7 @@ service cloud.firestore {
         allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
         allow list: if false;
         allow create: if isValidId(userId) && isValidId(docId) && isVerifiedUser() && isOwner(userId) && isValidUserPrivate(incoming()) && incoming().uid == userId;
-        allow update: if isValidId(userId) && isValidId(docId) && isVerifiedUser() && isOwner(userId) && isValidUserPrivate(incoming()) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'messagePermission', 'minorSafeDefaults', 'hideCollegePublicly', 'notifyLikes', 'notifyComments', 'notifyFollows', 'notifyHubs', 'notifyMessages', 'updatedAt']);
+        allow update: if isValidId(userId) && isValidId(docId) && isVerifiedUser() && isOwner(userId) && isValidUserPrivate(incoming()) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'messagePermission', 'minorSafeDefaults', 'hideCollegePublicly', 'notifyLikes', 'notifyComments', 'notifyFollows', 'notifyHubs', 'notifyMessages', 'notifyStories', 'notifyReels', 'activityStatus', 'readReceipts', 'storyReplies', 'commentPermission', 'hiddenStoryFromIds', 'mutedIds', 'restrictedIds', 'updatedAt']);
         allow delete: if false;
       }
     }
@@ -224,8 +294,7 @@ service cloud.firestore {
       allow create: if isValidId(postId) && isVerifiedUser() && isValidPost(incoming()) && incoming().authorId == request.auth.uid && incoming().createdAt == request.time;
       allow update: if isValidId(postId) && isVerifiedUser() && isValidPost(incoming()) && incoming().authorId == existing().authorId && (
         isAdmin() ||
-        (isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'mediaUrl', 'mediaType'])) ||
-        (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'repostsCount']))
+        (isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'mediaUrl', 'mediaType']))
       );
       allow delete: if isValidId(postId) && (isOwner(existing().authorId) || isAdmin());
 
@@ -268,21 +337,27 @@ service cloud.firestore {
       allow delete: if isValidId(repostId) && (isOwner(existing().userId) || isAdmin());
     }
 
-    // Stories (24h metadata)
+    // Stories (24h metadata, enforces expiry & close-friends visibility)
     match /stories/{storyId} {
-      allow get: if isValidId(storyId) && isSignedIn();
-      allow list: if isSignedIn() && existing().expiresAtMs > 0;
+      allow get: if isValidId(storyId) && isSignedIn() && existing().expiresAtMs > request.time.toMillis() && (!('audience' in existing()) || existing().audience == 'everyone' || existing().authorId == request.auth.uid);
+      allow list: if isSignedIn() && existing().expiresAtMs > request.time.toMillis() && (!('audience' in existing()) || existing().audience == 'everyone' || existing().authorId == request.auth.uid);
       allow create: if isValidId(storyId) && isVerifiedUser() && isValidStory(incoming()) && incoming().authorId == request.auth.uid;
       allow update: if false;
       allow delete: if isValidId(storyId) && (isOwner(existing().authorId) || isAdmin());
     }
 
-    // Notes (24h avatar text notes)
+    // Notes (24h avatar text & music notes, enforces expiry & close-friends visibility)
     match /notes/{noteId} {
-      allow get: if isValidId(noteId) && isSignedIn();
-      allow list: if isSignedIn() && existing().expiresAtMs > 0;
+      allow get: if isValidId(noteId) && isSignedIn() && existing().expiresAtMs > request.time.toMillis() && (existing().audience == 'mutual_followers' || existing().authorId == request.auth.uid);
+      allow list: if isSignedIn() && existing().expiresAtMs > request.time.toMillis() && (existing().audience == 'mutual_followers' || existing().authorId == request.auth.uid);
       allow create: if isValidId(noteId) && isVerifiedUser() && isValidNote(incoming()) && incoming().authorId == request.auth.uid;
-      allow update: if isValidId(noteId) && isVerifiedUser() && isOwner(existing().authorId) && isValidNote(incoming()) && incoming().authorId == existing().authorId && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'expiresAtMs']);
+      allow update: if isValidId(noteId)
+        && isVerifiedUser()
+        && isOwner(existing().authorId)
+        && isValidNote(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'audience', 'musicTrackId', 'musicTitle', 'musicArtist', 'musicClipStartSec', 'musicClipDurationSec', 'createdAtMs', 'expiresAtMs']);
       allow delete: if isValidId(noteId) && (isOwner(existing().authorId) || isAdmin());
     }
 
@@ -293,8 +368,7 @@ service cloud.firestore {
       allow create: if isValidId(reelId) && isVerifiedUser() && isValidReel(incoming()) && incoming().authorId == request.auth.uid && incoming().createdAt == request.time;
       allow update: if isValidId(reelId) && isVerifiedUser() && isValidReel(incoming()) && incoming().authorId == existing().authorId && (
         isAdmin() ||
-        (isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption'])) ||
-        incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount'])
+        (isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption']))
       );
       allow delete: if isValidId(reelId) && (isOwner(existing().authorId) || isAdmin());
 
@@ -343,8 +417,8 @@ service cloud.firestore {
         allow list: if isVerifiedHubMember(collegeId);
         allow create: if isValidId(collegeId) && isValidId(postId) && isVerifiedUser() && isVerifiedHubMember(collegeId) && isValidPost(incoming()) && incoming().authorId == request.auth.uid && incoming().hubId == collegeId && incoming().createdAt == request.time;
         allow update: if isValidId(collegeId) && isValidId(postId) && isVerifiedUser() && isVerifiedHubMember(collegeId) && isValidPost(incoming()) && incoming().authorId == existing().authorId && (
-          isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'mediaUrl', 'mediaType']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'repostsCount'])
+          isAdmin() ||
+          (isOwner(existing().authorId) && incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'mediaUrl', 'mediaType']))
         );
         allow delete: if isValidId(collegeId) && isValidId(postId) && (isOwner(existing().authorId) || isAdmin());
       }
@@ -354,7 +428,7 @@ service cloud.firestore {
     match /notifications/{notificationId} {
       allow get: if isValidId(notificationId) && isSignedIn() && existing().recipientId == request.auth.uid;
       allow list: if isSignedIn() && existing().recipientId == request.auth.uid;
-      allow create: if isValidId(notificationId) && isVerifiedUser() && isValidNotification(incoming()) && incoming().read == false && incoming().createdAt == request.time;
+      allow create: if isValidId(notificationId) && isVerifiedUser() && isValidNotification(incoming()) && incoming().actorId == request.auth.uid && incoming().read == false && incoming().createdAt == request.time;
       allow update: if isValidId(notificationId) && isOwner(existing().recipientId) && isValidNotification(incoming()) && incoming().recipientId == existing().recipientId && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
       allow delete: if isValidId(notificationId) && isOwner(existing().recipientId);
     }
@@ -374,7 +448,19 @@ service cloud.firestore {
         allow get: if isValidId(conversationId) && isValidId(messageId) && isConversationParticipant(conversationId);
         allow list: if isConversationParticipant(conversationId);
         allow create: if isValidId(conversationId) && isValidId(messageId) && isVerifiedUser() && isConversationParticipant(conversationId) && isValidMessage(incoming()) && incoming().senderId == request.auth.uid && incoming().createdAt == request.time;
-        allow update, delete: if false;
+        allow update: if isValidId(conversationId) && isValidId(messageId) && isVerifiedUser() && isConversationParticipant(conversationId) && isValidMessage(incoming()) && incoming().senderId == existing().senderId && incoming().id == existing().id && (
+          (isOwner(existing().senderId) && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'editedAtMs'])) ||
+          (!isOwner(existing().senderId) && incoming().diff(existing()).affectedKeys().hasOnly(['status']) && incoming().status in ['delivered', 'read'])
+        );
+        allow delete: if isValidId(conversationId) && isValidId(messageId) && isConversationParticipant(conversationId) && isOwner(existing().senderId);
+      }
+
+      match /settings/{userId} {
+        allow get: if isValidId(conversationId) && isValidId(userId) && isOwner(userId) && isConversationParticipant(conversationId);
+        allow list: if false;
+        allow create: if isValidId(conversationId) && isValidId(userId) && isVerifiedUser() && isOwner(userId) && isConversationParticipant(conversationId) && isValidConversationSettings(incoming()) && incoming().userId == userId;
+        allow update: if isValidId(conversationId) && isValidId(userId) && isVerifiedUser() && isOwner(userId) && isConversationParticipant(conversationId) && isValidConversationSettings(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(conversationId) && isValidId(userId) && isOwner(userId) && isConversationParticipant(conversationId);
       }
     }
 

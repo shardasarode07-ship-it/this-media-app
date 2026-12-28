@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 import { isSafeMediaUrl } from '../utils/hubLogic';
 
@@ -29,6 +29,9 @@ export const Avatar: React.FC<AvatarProps> = ({
   ring = 'none',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
   const safeSrc = isSafeMediaUrl(src) ? src : undefined;
   const showImage = Boolean(safeSrc && !imgFailed);
 
@@ -38,7 +41,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       : ring === 'viewed'
         ? 'hub-story-ring hub-story-ring-viewed'
         : ring === 'ice'
-          ? 'p-[2.5px] rounded-full border border-[var(--hub-accent)]/60 shadow-[0_0_24px_rgba(var(--hub-accent-rgb),0.22)] bg-[var(--hub-accent)]/10'
+          ? 'p-[2.5px] rounded-full border border-[var(--hub-accent)]/42 shadow-[0_0_24px_rgba(var(--hub-accent-rgb),0.14)] bg-white/[0.03]'
           : '';
 
   return (
@@ -46,8 +49,8 @@ export const Avatar: React.FC<AvatarProps> = ({
       <div
         className={`relative z-10 overflow-hidden rounded-full bg-gradient-to-br ${tone} text-white font-semibold flex items-center justify-center ${SIZE_CLASSES[size]} ${
           ring !== 'none'
-            ? 'border-[2.5px] border-[#050b16]'
-            : 'border border-white/20'
+            ? 'border-[2.5px] border-[#080b12]'
+            : 'border border-white/16'
         }`}
         aria-hidden={!showImage}
       >
@@ -83,12 +86,15 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   fallbackLabel,
 }) => {
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
   const safeSrc = isSafeMediaUrl(src) ? src : undefined;
 
   if (!safeSrc || failed) {
     return (
       <div
-        className={`flex w-full items-center justify-center bg-gradient-to-br from-slate-900/90 via-indigo-950/60 to-slate-900/90 text-slate-400 ${aspectClass} ${className}`}
+        className={`flex w-full items-center justify-center bg-gradient-to-br from-[#0e131e] via-[#171c2b] to-[#0a0d14] text-[#949eb0] ${aspectClass} ${className}`}
         role="img"
         aria-label={alt}
       >

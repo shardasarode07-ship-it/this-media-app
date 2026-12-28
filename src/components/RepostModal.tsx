@@ -154,13 +154,13 @@ export const RepostModal: React.FC<RepostModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full px-4 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition"
+                className="glass-control px-4 py-2 text-xs font-medium text-[#D8D4DF] hover:text-white"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full hub-primary-btn px-5 py-2 text-xs font-semibold whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 hub-primary-btn px-5 py-2 text-xs whitespace-nowrap"
               >
                 <Repeat2 className="h-3.5 w-3.5" />
                 {existingRepost ? 'Save note' : 'Repost'}

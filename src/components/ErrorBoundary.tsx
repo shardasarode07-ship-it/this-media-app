@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-6 rounded-xl hub-primary-btn px-5 py-2.5 text-sm font-medium"
+              className="mt-6 hub-primary-btn px-5 py-2.5 text-sm"
             >
               Reload app
             </button>

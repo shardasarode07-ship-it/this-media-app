@@ -36,6 +36,15 @@
         "notifyFollows": { "type": "boolean" },
         "notifyHubs": { "type": "boolean" },
         "notifyMessages": { "type": "boolean" },
+        "notifyStories": { "type": "boolean" },
+        "notifyReels": { "type": "boolean" },
+        "activityStatus": { "type": "boolean" },
+        "readReceipts": { "type": "boolean" },
+        "storyReplies": { "type": "string", "enum": ["everyone", "followers", "off"] },
+        "commentPermission": { "type": "string", "enum": ["everyone", "following", "off"] },
+        "hiddenStoryFromIds": { "type": "array", "items": { "type": "string" } },
+        "mutedIds": { "type": "array", "items": { "type": "string" } },
+        "restrictedIds": { "type": "array", "items": { "type": "string" } },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "messagePermission", "minorSafeDefaults", "hideCollegePublicly"]
@@ -115,17 +124,23 @@
     },
     "Note": {
       "title": "Note",
-      "description": "Short 24-hour status note displayed near avatars.",
+      "description": "Short 24-hour status note displayed above avatars in Messages and Home, with audience privacy and optional royalty-free music clip.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
         "authorId": { "type": "string", "maxLength": 128 },
         "authorUsername": { "type": "string", "maxLength": 30 },
-        "text": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "maxLength": 60 },
+        "audience": { "type": "string", "enum": ["mutual_followers", "close_friends"] },
+        "musicTrackId": { "type": "string", "maxLength": 128 },
+        "musicTitle": { "type": "string", "maxLength": 80 },
+        "musicArtist": { "type": "string", "maxLength": 80 },
+        "musicClipStartSec": { "type": "number" },
+        "musicClipDurationSec": { "type": "number" },
         "createdAtMs": { "type": "number" },
         "expiresAtMs": { "type": "number" }
       },
-      "required": ["id", "authorId", "authorUsername", "text", "createdAtMs", "expiresAtMs"]
+      "required": ["id", "authorId", "authorUsername", "text", "audience", "createdAtMs", "expiresAtMs"]
     },
     "Reel": {
       "title": "Reel",
@@ -202,7 +217,7 @@
     },
     "Conversation": {
       "title": "Conversation",
-      "description": "One-to-one messaging thread with explicit request acceptance status.",
+      "description": "One-to-one messaging thread with explicit request acceptance status and organization flags.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -210,18 +225,63 @@
         "recipientId": { "type": "string", "maxLength": 128 },
         "status": { "type": "string", "enum": ["active", "request", "declined"] },
         "lastMessage": { "type": "string", "maxLength": 300 },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "disappearing": { "type": "string", "enum": ["off", "24h", "7d", "30d"] },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "senderId", "recipientId", "status", "lastMessage"]
     },
+    "ConversationSettings": {
+      "title": "ConversationSettings",
+      "description": "Per-participant chat personalization, notification, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "themeId": { "type": "string", "enum": ["hub_default", "midnight", "violet_mist", "ice_crystal", "aurora", "minimal_black", "custom"] },
+        "backgroundId": { "type": "string", "maxLength": 40 },
+        "glassTransparency": { "type": "number" },
+        "bubbleTransparency": { "type": "number" },
+        "blurIntensity": { "type": "number" },
+        "borderIntensity": { "type": "number" },
+        "glowIntensity": { "type": "number" },
+        "ambientLighting": { "type": "boolean" },
+        "bubbleRoundness": { "type": "number" },
+        "fontSize": { "type": "number" },
+        "fontStyle": { "type": "string", "enum": ["dm_sans", "bricolage", "system", "mono"] },
+        "density": { "type": "string", "enum": ["compact", "comfortable", "spacious"] },
+        "muted": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyCalls": { "type": "boolean" },
+        "notifyPreviews": { "type": "boolean" },
+        "notifySound": { "type": "boolean" },
+        "readReceipts": { "type": "boolean" },
+        "onlineStatus": { "type": "boolean" },
+        "typingIndicator": { "type": "boolean" },
+        "restricted": { "type": "boolean" },
+        "disappearing": { "type": "string", "enum": ["off", "24h", "7d", "30d"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "themeId", "updatedAt"]
+    },
     "Message": {
       "title": "Message",
-      "description": "Individual text message inside a conversation.",
+      "description": "Individual message inside a conversation supporting edits, pins, saves, forwarding, replies, reactions, voice metadata, and disappearing expiry.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
         "senderId": { "type": "string", "maxLength": 128 },
-        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "pinned": { "type": "boolean" },
+        "saved": { "type": "boolean" },
+        "forwardedFrom": { "type": "string", "maxLength": 60 },
+        "editedAtMs": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "replyToNoteText": { "type": "string", "maxLength": 60 },
+        "replyToNoteMusic": { "type": "string", "maxLength": 120 },
+        "createdAtMs": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "senderId", "text"]
@@ -317,6 +377,10 @@
     "/conversations/{conversationId}/messages/{messageId}": {
       "schema": { "$ref": "#/entities/Message" },
       "description": "Individual messages restricted to conversation participants."
+    },
+    "/conversations/{conversationId}/settings/{userId}": {
+      "schema": { "$ref": "#/entities/ConversationSettings" },
+      "description": "Per-participant chat personalization, notification, and privacy preferences."
     },
     "/blocks/{blockId}": {
       "schema": { "$ref": "#/entities/Block" },
