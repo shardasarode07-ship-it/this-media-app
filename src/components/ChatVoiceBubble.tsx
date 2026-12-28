@@ -123,10 +123,10 @@ export const ChatVoiceBubble: React.FC<ChatVoiceBubbleProps> = ({ voice, isMine 
         type="button"
         onClick={togglePlayback}
         aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
-        className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition border active:scale-95 ${
+        className={`h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0 transition border active:scale-95 ${
           isMine
-            ? 'bg-[var(--chat-accent)]/20 border-[var(--chat-accent)]/35 text-[#F0EDF2] hover:bg-[var(--chat-accent)]/30'
-            : 'bg-[#F0EDF2]/10 border-[#F0EDF2]/14 text-[#F0EDF2] hover:bg-[#F0EDF2]/16'
+            ? 'bg-[#00F0FF] border-[#00F0FF] text-[#060913] hover:brightness-110'
+            : 'bg-[#141B2D] border-white/[0.12] text-[#00F0FF] hover:border-[#00F0FF]/45'
         }`}
       >
         {isPlaying ? (
@@ -162,22 +162,20 @@ export const ChatVoiceBubble: React.FC<ChatVoiceBubbleProps> = ({ voice, isMine 
                 className="flex-1 rounded-full transition-colors duration-150 min-w-[2px]"
                 style={{
                   height: `${Math.max(22, Math.round(height * 100))}%`,
-                  backgroundColor: lit
-                    ? 'rgba(var(--chat-accent-rgb), 0.95)'
-                    : 'rgba(240, 237, 242, 0.24)',
+                  backgroundColor: lit ? '#00F0FF' : 'rgba(142, 155, 176, 0.3)',
                 }}
               />
             );
           })}
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#F0EDF2]/65 tabular-nums">
+        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#8E9BB0] tabular-nums">
           <span>{displayTime}</span>
           <button
             type="button"
             onClick={handleCycleSpeed}
             aria-label={`Playback speed ${speed}x`}
-            className="px-1.5 py-0.5 rounded-full bg-[#F0EDF2]/[0.08] hover:bg-[#F0EDF2]/[0.14] text-[10px] font-medium text-[#F0EDF2]/90 transition whitespace-nowrap"
+            className="px-2 py-0.5 rounded-[6px] bg-[#141B2D] border border-white/[0.08] hover:border-[#00F0FF]/40 text-[10px] font-semibold text-[#F3F6FC] transition whitespace-nowrap"
           >
             {speed}x
           </button>

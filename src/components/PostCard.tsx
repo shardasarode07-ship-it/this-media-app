@@ -25,6 +25,7 @@ import {
   sanitizeText,
 } from '../utils/hubLogic';
 import { Avatar, ResilientImage } from './GlassUI';
+import { ChamferButton, MicroLabel, PrecisionTileButton } from './GeometricControls';
 
 export interface RepostAttribution {
   repostId: string;
@@ -163,10 +164,10 @@ export const PostCard: React.FC<PostCardProps> = ({
   const isTextOnly = variant === 'text' || post.mediaType === 'none';
 
   const containerClass = isFeatured
-    ? 'glass-panel rounded-[20px] overflow-visible'
+    ? 'bg-[#0E1422] border border-white/[0.08] rounded-[16px] overflow-visible transition-colors hover:border-white/[0.14]'
     : isTextOnly
-      ? 'hub-solid-card rounded-[18px] overflow-visible'
-      : 'glass-panel rounded-[18px] overflow-visible';
+      ? 'bg-[#0E1422] border border-white/[0.08] rounded-[16px] overflow-visible transition-colors hover:border-white/[0.14]'
+      : 'bg-[#0E1422] border border-white/[0.08] rounded-[16px] overflow-visible transition-colors hover:border-white/[0.14]';
 
   const topLevelComments = post.comments.filter((c) => !c.parentCommentId);
   const repliesByParent = new Map<string, PostComment[]>();
@@ -181,12 +182,12 @@ export const PostCard: React.FC<PostCardProps> = ({
     <article className={containerClass}>
       {/* Repost attribution strip */}
       {repostAttribution && (
-        <div className="px-4 sm:px-5 pt-3 pb-2 rounded-t-[20px] border-b border-white/[0.07] bg-white/[0.02] flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 pt-3 pb-2 rounded-t-[16px] border-b border-white/[0.08] bg-[#151D30]/60 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <button
               type="button"
               onClick={() => onOpenAuthor(repostAttribution.reposter.uid)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--hub-accent-2)] hover:text-white transition truncate max-w-full"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8B5CF6] hover:text-[#F3F6FC] transition truncate max-w-full"
             >
               <Repeat2 className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
@@ -194,9 +195,9 @@ export const PostCard: React.FC<PostCardProps> = ({
                   ? 'You reposted'
                   : `${repostAttribution.reposter.displayName} reposted`}
               </span>
-              <span className="text-[var(--hub-muted)] font-normal tabular-nums shrink-0">
+              <MicroLabel className="shrink-0">
                 · {formatRelativeTime(repostAttribution.createdAtMs)}
-              </span>
+              </MicroLabel>
             </button>
             {repostAttribution.optionalNote && (
               <p className="text-xs text-slate-300 leading-snug pl-5 line-clamp-2">
@@ -231,7 +232,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenAuthor(post.authorId)}
-          className="flex items-center gap-3 text-left min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-xl"
+          className="flex items-center gap-3 text-left min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/50 rounded-xl"
         >
           <Avatar
             initials={post.authorInitials}
@@ -241,54 +242,63 @@ export const PostCard: React.FC<PostCardProps> = ({
           />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-sm leading-tight">
-              <span className="font-semibold text-white group-hover:text-[var(--hub-accent)] transition-colors truncate">
+              <span className="font-semibold text-[#F3F6FC] group-hover:text-[#00F0FF] transition-colors truncate tracking-[-0.01em]">
                 {post.authorName}
               </span>
-              <span className="text-slate-500" aria-hidden="true">
+              <span className="text-[#8E9BB0]/60" aria-hidden="true">
                 ·
               </span>
-              <span className="text-xs text-[var(--hub-muted)] tabular-nums shrink-0">
+              <MicroLabel className="shrink-0">
                 {formatRelativeTime(post.createdAtMs)}
-              </span>
+              </MicroLabel>
             </div>
-            <div className="text-xs text-[var(--hub-muted)] truncate">
-              @{post.authorUsername}
-              {post.hubName ? ` · ${post.hubName}` : ''}
+            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#8E9BB0] truncate">
+              <span className="truncate">@{post.authorUsername}</span>
+              {post.hubName && (
+                <>
+                  <span className="text-[#8E9BB0]/50" aria-hidden="true">·</span>
+                  <MicroLabel tone="violet" className="truncate">
+                    {post.hubName}
+                  </MicroLabel>
+                </>
+              )}
             </div>
           </div>
         </button>
 
-        <div ref={menuWrapRef} className="relative flex items-center gap-1 shrink-0">
+        <div ref={menuWrapRef} className="relative flex items-center gap-1.5 shrink-0">
           {onToggleFollow && !isMine && (
-            <button
-              type="button"
+            <PrecisionTileButton
+              compact
+              active={!isFollowingAuthor}
+              tone={isFollowingAuthor ? 'neutral' : 'cyan'}
               onClick={() => onToggleFollow(post.authorId)}
-              className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold transition ${
-                isFollowingAuthor
-                  ? 'rounded-[8px_3px_8px_3px] text-[var(--hub-muted)] hover:text-white bg-white/[0.04]'
-                  : 'glass-control text-[var(--hub-accent)]'
+              className={`hidden sm:inline-flex px-3 text-[10.5px] font-semibold uppercase tracking-[0.07em] ${
+                isFollowingAuthor ? 'text-[#8E9BB0]' : 'text-[#00F0FF]'
               }`}
             >
               {isFollowingAuthor ? 'Following' : 'Follow'}
-            </button>
+            </PrecisionTileButton>
           )}
-          <button
-            type="button"
+          <PrecisionTileButton
+            compact
+            tone="neutral"
+            shape="square"
             onClick={() => {
               setCollectionMenuOpen(false);
               setMenuOpen((v) => !v);
             }}
             aria-label={`More options for post by ${post.authorName}`}
             aria-expanded={menuOpen}
-            className="h-9 w-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.08] transition"
+            className="text-[#8E9BB0] hover:text-[#F3F6FC]"
           >
             <MoreHorizontal className="h-4 w-4" />
-          </button>
+          </PrecisionTileButton>
 
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-[calc(100%+4px)] z-30 glass-panel-strong rounded-[14px_6px_14px_14px] p-1.5 min-w-[186px] liquid-modal-in shadow-2xl"
+              className="absolute right-0 top-[calc(100%+6px)] z-30 glass-panel-strong rounded-[12px] p-1.5 min-w-[192px] liquid-modal-in shadow-2xl"
             >
               <button
                 type="button"
@@ -383,66 +393,41 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       </div>
 
-      {/* Media Frame with Double-Tap-to-Like Heart Burst */}
+      {/* Edge-to-Edge Media Frame with Double-Tap-to-Like Heart Burst */}
       {post.mediaType === 'image' && post.mediaUrl && (
-        isFeatured ? (
-          <div
-            className="relative overflow-hidden bg-slate-950/60 cursor-pointer select-none"
-            onClick={handleMediaTap}
-          >
-            <ResilientImage
-              src={post.mediaUrl}
-              alt={post.caption || `Post by ${post.authorName}`}
-              aspectClass="aspect-[16/10]"
-              fallbackLabel={post.authorName}
-              className="transition-transform duration-500 ease-out hover:scale-[1.015]"
-            />
-            {likeBurst && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15"
-              >
-                <Heart className="h-20 w-20 fill-rose-400 text-rose-400 drop-shadow-[0_0_24px_rgba(251,113,133,0.75)] animate-ping" />
-              </div>
-            )}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent" />
-          </div>
-        ) : (
-          <div className="px-3">
+        <div
+          className="relative overflow-hidden bg-[#060913] border-y border-white/[0.08] cursor-pointer select-none"
+          onClick={handleMediaTap}
+        >
+          <ResilientImage
+            src={post.mediaUrl}
+            alt={post.caption || `Post by ${post.authorName}`}
+            aspectClass={isFeatured ? 'aspect-[16/10]' : 'aspect-[4/3]'}
+            fallbackLabel={post.authorName}
+            className="transition-transform duration-500 ease-out hover:scale-[1.015]"
+          />
+          {likeBurst && (
             <div
-              className="relative overflow-hidden rounded-[14px] bg-[#070a10] border border-white/[0.08] cursor-pointer select-none"
-              onClick={handleMediaTap}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20"
             >
-              <ResilientImage
-                src={post.mediaUrl}
-                alt={post.caption || `Post by ${post.authorName}`}
-                aspectClass="aspect-[4/3]"
-                fallbackLabel={post.authorName}
-                className="transition-transform duration-500 ease-out hover:scale-[1.015]"
-              />
-              {likeBurst && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15"
-                >
-                  <Heart className="h-16 w-16 fill-rose-400 text-rose-400 drop-shadow-[0_0_20px_rgba(251,113,133,0.75)] animate-ping" />
-                </div>
-              )}
+              <Heart className="h-20 w-20 fill-rose-400 text-rose-400 drop-shadow-[0_0_24px_rgba(251,113,133,0.75)] animate-ping" />
             </div>
-          </div>
-        )
+          )}
+          {isFeatured && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#060913]/65 to-transparent" />
+          )}
+        </div>
       )}
 
       {post.mediaType === 'video' && post.mediaUrl && (
-        <div className="px-3">
-          <div className="overflow-hidden rounded-[20px] bg-slate-950 border border-white/10">
-            <video
-              src={post.mediaUrl}
-              controls
-              playsInline
-              className="w-full aspect-[4/3] object-cover"
-            />
-          </div>
+        <div className="overflow-hidden bg-[#060913] border-y border-white/[0.08]">
+          <video
+            src={post.mediaUrl}
+            controls
+            playsInline
+            className="w-full aspect-[4/3] object-cover"
+          />
         </div>
       )}
 
@@ -459,8 +444,8 @@ export const PostCard: React.FC<PostCardProps> = ({
         )}
 
         {post.location && (
-          <p className="inline-flex items-center gap-1 text-xs font-medium text-[var(--hub-muted)]">
-            <MapPin className="h-3 w-3 text-[var(--hub-accent)]" />
+          <p className="inline-flex items-center gap-1 text-xs font-medium text-[#8E9BB0]">
+            <MapPin className="h-3 w-3 text-[#00F0FF]" />
             {post.location}
           </p>
         )}
@@ -468,10 +453,10 @@ export const PostCard: React.FC<PostCardProps> = ({
         <p
           className={
             isTextOnly
-              ? 'font-[var(--font-display)] text-lg sm:text-[19px] leading-relaxed text-white font-medium py-1 whitespace-pre-wrap'
+              ? 'font-[var(--font-display)] text-lg sm:text-[19px] leading-relaxed text-[#F3F6FC] tracking-[-0.015em] font-medium py-1 whitespace-pre-wrap'
               : isFeatured
-                ? 'text-[15.5px] leading-relaxed text-slate-100 whitespace-pre-wrap'
-                : 'text-[15px] leading-relaxed text-slate-200 whitespace-pre-wrap'
+                ? 'text-[15.5px] leading-relaxed text-[#F3F6FC] whitespace-pre-wrap'
+                : 'text-[15px] leading-relaxed text-[#F3F6FC]/90 whitespace-pre-wrap'
           }
         >
           {post.caption}
@@ -488,13 +473,13 @@ export const PostCard: React.FC<PostCardProps> = ({
                   : `Like post by ${post.authorName}`
               }
               aria-pressed={post.likedByMe}
-              className="hub-act-like min-h-[36px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#DEDBE6]"
+              className="hub-act-like min-h-[44px] sm:min-h-[38px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#F3F6FC]"
             >
               <Heart
                 className={`h-4 w-4 transition-transform ${
                   post.likedByMe
                     ? 'fill-rose-400 text-rose-400 scale-110'
-                    : 'text-[var(--hub-muted)]'
+                    : 'text-[#8E9BB0]'
                 }`}
               />
               <span className="font-mono text-xs tabular-nums">
@@ -507,9 +492,11 @@ export const PostCard: React.FC<PostCardProps> = ({
               onClick={() => setCommentsOpen((prev) => !prev)}
               aria-label={`Comments for post by ${post.authorName}`}
               aria-expanded={commentsOpen}
-              className="hub-act-comment min-h-[36px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#DEDBE6]"
+              className="hub-act-comment min-h-[44px] sm:min-h-[38px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#F3F6FC]"
             >
-              <MessageCircle className="h-4 w-4 text-[var(--hub-muted)]" />
+              <MessageCircle
+                className={`h-4 w-4 ${commentsOpen ? 'text-[#00F0FF]' : 'text-[#8E9BB0]'}`}
+              />
               <span className="font-mono text-xs tabular-nums">
                 {post.comments.length}
               </span>
@@ -525,11 +512,11 @@ export const PostCard: React.FC<PostCardProps> = ({
                     : `Repost post by ${post.authorName}`
                 }
                 aria-pressed={repostedByMe}
-                className="hub-act-repost min-h-[36px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#DEDBE6]"
+                className="hub-act-repost min-h-[44px] sm:min-h-[38px] px-3 flex items-center gap-1.5 text-[13px] font-medium text-[#F3F6FC]"
               >
                 <Repeat2
                   className={`h-4 w-4 ${
-                    repostedByMe ? 'text-[var(--hub-accent)]' : 'text-[var(--hub-muted)]'
+                    repostedByMe ? 'text-[#00F0FF]' : 'text-[#8E9BB0]'
                   }`}
                 />
                 <span className="font-mono text-xs tabular-nums">
@@ -542,8 +529,11 @@ export const PostCard: React.FC<PostCardProps> = ({
           <div className="flex items-center gap-1.5">
             {onToggleSave && (
               <div ref={colMenuWrapRef} className="relative">
-                <button
-                  type="button"
+                <PrecisionTileButton
+                  compact
+                  active={isSaved}
+                  tone="cyan"
+                  shape="square"
                   onClick={() => {
                     if (isSaved && collections.length > 0 && onAddToCollection) {
                       setMenuOpen(false);
@@ -554,21 +544,20 @@ export const PostCard: React.FC<PostCardProps> = ({
                   }}
                   aria-label={isSaved ? 'Saved post options' : 'Save post'}
                   aria-pressed={isSaved}
-                  className="h-9 w-9 ice-orb-btn flex items-center justify-center text-[#F2F4F8]"
                 >
                   <Bookmark
                     className={`h-4 w-4 ${
                       isSaved
-                        ? 'fill-[var(--hub-accent)] text-[var(--hub-accent)]'
-                        : 'text-[var(--hub-muted)]'
+                        ? 'fill-[#00F0FF] text-[#00F0FF]'
+                        : 'text-[#8E9BB0]'
                     }`}
                   />
-                </button>
+                </PrecisionTileButton>
                 {collectionMenuOpen && (
-                  <div className="absolute right-0 bottom-[calc(100%+6px)] z-30 glass-panel-strong rounded-[14px_6px_14px_14px] p-1.5 min-w-[180px] liquid-modal-in shadow-2xl">
-                    <p className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--hub-muted)]">
-                      Collections
-                    </p>
+                  <div className="absolute right-0 bottom-[calc(100%+6px)] z-30 glass-panel-strong rounded-[12px] p-1.5 min-w-[186px] liquid-modal-in shadow-2xl">
+                    <div className="px-2.5 py-1">
+                      <MicroLabel>Collections</MicroLabel>
+                    </div>
                     {collections.map((col) => {
                       const inCol = col.postIds.includes(post.id);
                       return (
@@ -579,16 +568,14 @@ export const PostCard: React.FC<PostCardProps> = ({
                             onAddToCollection?.(col.id, post.id);
                             setCollectionMenuOpen(false);
                           }}
-                          className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-white/[0.08] text-left"
+                          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs text-[#F3F6FC] hover:bg-white/[0.08] text-left"
                         >
                           <span className="truncate flex items-center gap-1.5">
-                            <FolderPlus className="h-3 w-3 text-[var(--hub-accent-2)] shrink-0" />
+                            <FolderPlus className="h-3 w-3 text-[#8B5CF6] shrink-0" />
                             {col.name}
                           </span>
                           {inCol && (
-                            <span className="text-[10px] font-semibold text-[var(--hub-accent)]">
-                              Saved
-                            </span>
+                            <MicroLabel tone="cyan">Saved</MicroLabel>
                           )}
                         </button>
                       );
@@ -612,9 +599,9 @@ export const PostCard: React.FC<PostCardProps> = ({
               type="button"
               onClick={() => onShare(post)}
               aria-label={`Share post by ${post.authorName}`}
-              className="hub-act-share min-h-[36px] px-3.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-[#F2F4F8]"
+              className="hub-act-share min-h-[44px] sm:min-h-[38px] px-3.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#F3F6FC]"
             >
-              <Share2 className="h-3.5 w-3.5 text-[var(--hub-accent)]" />
+              <Share2 className="h-3.5 w-3.5 text-[#00F0FF]" />
               <span className="hidden sm:inline">Share</span>
             </button>
           </div>
@@ -776,16 +763,17 @@ export const PostCard: React.FC<PostCardProps> = ({
                     ? `Reply to @${replyingTo.authorUsername}...`
                     : 'Write a comment...'
                 }
-                className="flex-1 glass-input rounded-[10px_4px_10px_10px] px-4 py-2 text-sm text-white placeholder:text-[#8E8A98]"
+                className="flex-1 bg-[#141B2D] border border-white/[0.08] focus:border-[#00F0FF]/50 focus:outline-none rounded-[10px] px-4 py-2.5 text-sm text-[#F3F6FC] placeholder:text-[#8E9BB0]"
               />
-              <button
+              <ChamferButton
                 type="submit"
+                size="icon"
+                variant="primary"
                 aria-label="Send comment"
                 disabled={!commentDraft.trim()}
-                className="h-10 w-10 hub-primary-btn flex items-center justify-center disabled:opacity-35"
               >
                 <Send className="h-4 w-4" />
-              </button>
+              </ChamferButton>
             </form>
           </div>
         )}

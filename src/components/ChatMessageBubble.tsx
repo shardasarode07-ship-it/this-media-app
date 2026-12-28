@@ -84,12 +84,12 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   const renderDeliveryIcon = () => {
     if (!isMine) return null;
     if (status === 'read' && showReadReceipts) {
-      return <CheckCheck className="h-3.5 w-3.5 text-[var(--chat-accent)]" aria-label="Read" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-[#00F0FF]" aria-label="Read" />;
     }
     if (status === 'delivered' || (status === 'read' && !showReadReceipts)) {
-      return <CheckCheck className="h-3.5 w-3.5 text-[#F0EDF2]/45" aria-label="Delivered" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-[#8E9BB0]/70" aria-label="Delivered" />;
     }
-    return <Check className="h-3.5 w-3.5 text-[#F0EDF2]/45" aria-label="Sent" />;
+    return <Check className="h-3.5 w-3.5 text-[#8E9BB0]/70" aria-label="Sent" />;
   };
 
   return (
@@ -242,15 +242,15 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
         {/* Note reply quote context */}
         {(message.replyToNoteText || message.replyToNoteMusic) && (
           <div
-            className={`mb-1 px-3 py-1.5 rounded-2xl bg-[#17151D]/75 border border-[#F0EDF2]/10 text-[11px] text-[#F0EDF2]/60 max-w-full ${
+            className={`mb-1 px-3 py-1.5 rounded-[12px] bg-[#0E1422] border border-white/[0.08] text-[11px] text-[#8E9BB0] max-w-full ${
               isMine ? 'text-right' : 'text-left'
             }`}
           >
-            <span className="block text-[10px] font-medium text-[var(--chat-accent)]">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[#00F0FF]">
               Replied to note
             </span>
             {message.replyToNoteText && (
-              <span className="block truncate">&ldquo;{message.replyToNoteText}&rdquo;</span>
+              <span className="block truncate text-[#F3F6FC]/85">&ldquo;{message.replyToNoteText}&rdquo;</span>
             )}
             {message.replyToNoteMusic && (
               <span className="inline-flex items-center gap-1 truncate max-w-full text-[10px]">
@@ -261,11 +261,11 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
           </div>
         )}
 
-        {/* Main Liquid Glass Bubble */}
+        {/* Main Solid Graphite / Midnight Bubble (NO blur) */}
         <div
           onClick={() => setActionsOpen((prev) => !prev)}
           className={`relative overflow-hidden space-y-2 transition-transform duration-150 ${
-            isMine ? 'hub-bubble-out rounded-br-md' : 'hub-bubble-in rounded-bl-md'
+            isMine ? 'hub-bubble-out rounded-br-[4px]' : 'hub-bubble-in rounded-bl-[4px]'
           }`}
           style={{
             padding:
@@ -276,7 +276,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
         >
           {/* Forwarded attribution */}
           {message.forwardedFrom && (
-            <p className="inline-flex items-center gap-1 text-[10.5px] italic text-[#F0EDF2]/55">
+            <p className="inline-flex items-center gap-1 text-[10.5px] italic text-[#8E9BB0]">
               <Forward className="h-3 w-3 shrink-0" />
               Forwarded from {message.forwardedFrom}
             </p>
@@ -284,11 +284,11 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
 
           {/* Quoted reply to an earlier message */}
           {message.replyTo && (
-            <div className="rounded-xl bg-[#101014]/45 border border-[#F0EDF2]/10 px-2.5 py-1.5 text-[11px] text-[#F0EDF2]/75 max-w-full">
-              <p className="text-[10px] font-semibold text-[var(--chat-accent)] truncate">
+            <div className="rounded-[10px] bg-[#060913]/65 border border-white/[0.08] border-l-2 border-l-[#00F0FF]/70 px-2.5 py-1.5 text-[11px] text-[#8E9BB0] max-w-full">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#00F0FF] truncate">
                 {message.replyTo.senderName}
               </p>
-              <p className="truncate opacity-85">{message.replyTo.text}</p>
+              <p className="truncate text-[#F3F6FC]/85">{message.replyTo.text}</p>
             </div>
           )}
 
@@ -378,14 +378,14 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
               <div
                 key={file.id}
                 onClick={(e) => e.stopPropagation()}
-                className="flex items-center gap-2.5 rounded-2xl bg-[#101014]/45 border border-[#F0EDF2]/10 px-3 py-2.5 min-w-[215px] max-w-[290px]"
+                className="flex items-center gap-2.5 rounded-[12px] bg-[#060913]/65 border border-white/[0.08] px-3 py-2.5 min-w-[215px] max-w-[290px]"
               >
-                <div className="h-9 w-9 rounded-xl bg-[var(--chat-in)]/75 border border-[#F0EDF2]/10 flex items-center justify-center text-[var(--chat-accent)] shrink-0">
+                <div className="h-9 w-9 rounded-[10px] bg-[#141B2D] border border-white/[0.08] flex items-center justify-center text-[#00F0FF] shrink-0">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-[#F0EDF2] truncate">{file.name}</p>
-                  <p className="text-[11px] text-[#F0EDF2]/55 tabular-nums truncate">
+                  <p className="text-xs font-medium text-[#F3F6FC] truncate">{file.name}</p>
+                  <p className="text-[10.5px] font-mono text-[#8E9BB0] tabular-nums truncate">
                     {formatFileSize(file.sizeBytes) || 'Document'}
                     {file.isLocalPreviewOnly ? ' · Local preview' : ''}
                   </p>
@@ -395,7 +395,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
                     href={safeSrc}
                     download={file.name}
                     aria-label={`Download ${file.name}`}
-                    className="h-8 w-8 rounded-full bg-[#F0EDF2]/[0.08] hover:bg-[#F0EDF2]/[0.16] flex items-center justify-center text-[#F0EDF2]/80 hover:text-[#F0EDF2] shrink-0 transition"
+                    className="h-8 w-8 rounded-[8px] bg-[#141B2D] border border-white/[0.08] hover:border-[#00F0FF]/45 flex items-center justify-center text-[#8E9BB0] hover:text-[#00F0FF] shrink-0 transition"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </a>
@@ -438,15 +438,15 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
                     type="button"
                     onClick={() => onReact(message.id, r.emoji)}
                     aria-label={`${r.emoji} reaction (${r.userIds.length})`}
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] border backdrop-blur-md transition active:scale-95 ${
+                    className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-0.5 text-[11px] border transition active:scale-95 ${
                       reactedByMe
-                        ? 'bg-[var(--chat-accent)]/20 border-[var(--chat-accent)]/40 text-[#F0EDF2]'
-                        : 'bg-[#17151D]/70 border-[#F0EDF2]/10 text-[#F0EDF2]/80 hover:bg-[#35313B]/75'
+                        ? 'bg-[#00F0FF]/15 border-[#00F0FF]/45 text-[#F3F6FC]'
+                        : 'bg-[#141B2D] border-white/[0.08] text-[#F3F6FC]/85 hover:border-white/20'
                     }`}
                   >
                     <span>{r.emoji}</span>
                     {r.userIds.length > 1 && (
-                      <span className="tabular-nums text-[10px]">{r.userIds.length}</span>
+                      <span className="tabular-nums text-[10px] font-mono">{r.userIds.length}</span>
                     )}
                   </button>
                 );
@@ -454,13 +454,13 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
             </div>
           )}
 
-          <div className="inline-flex items-center gap-1 text-[10.5px] text-[#F0EDF2]/50 tabular-nums">
-            {message.pinned && <Pin className="h-2.5 w-2.5 text-[var(--chat-accent)]" aria-label="Pinned" />}
-            {message.saved && <Bookmark className="h-2.5 w-2.5 text-[var(--chat-accent)]" aria-label="Saved" />}
-            {message.expiresAtMs && <Clock className="h-2.5 w-2.5 text-[#F0EDF2]/45" aria-label="Disappearing" />}
+          <div className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.06em] font-mono text-[#8E9BB0] tabular-nums">
+            {message.pinned && <Pin className="h-2.5 w-2.5 text-[#00F0FF]" aria-label="Pinned" />}
+            {message.saved && <Bookmark className="h-2.5 w-2.5 text-[#00F0FF]" aria-label="Saved" />}
+            {message.expiresAtMs && <Clock className="h-2.5 w-2.5 text-[#8E9BB0]" aria-label="Disappearing" />}
             {message.editedAtMs && <span className="italic">edited</span>}
             {isMine && isLatestOutgoing && showReadReceipts && status === 'read' ? (
-              <span className="text-[#F0EDF2]/60">Read · {formatChatTime(message.createdAtMs)}</span>
+              <span className="text-[#00F0FF]">Read · {formatChatTime(message.createdAtMs)}</span>
             ) : (
               <>
                 <span>{formatChatTime(message.createdAtMs)}</span>
@@ -471,7 +471,7 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
               type="button"
               onClick={() => setActionsOpen((prev) => !prev)}
               aria-label="Message actions"
-              className="opacity-70 sm:opacity-0 sm:group-hover:opacity-75 hover:!opacity-100 focus-visible:opacity-100 ml-0.5 transition text-[#F0EDF2]/55 hover:text-[#F0EDF2]"
+              className="opacity-70 sm:opacity-0 sm:group-hover:opacity-75 hover:!opacity-100 focus-visible:opacity-100 ml-0.5 transition text-[#8E9BB0] hover:text-[#F3F6FC]"
             >
               <SmilePlus className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
             </button>

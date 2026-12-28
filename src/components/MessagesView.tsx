@@ -62,6 +62,7 @@ import {
   type ChatSettingsSection,
 } from './ChatSettingsModal';
 import { Avatar } from './GlassUI';
+import { ChamferButton, MicroLabel, PrecisionTileButton } from './GeometricControls';
 import { NotesTray } from './NotesTray';
 
 interface MessagesViewProps {
@@ -321,15 +322,15 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         className="hub-chat-shell fixed inset-0 z-[55] h-[100dvh] rounded-none border-0 md:static md:inset-auto md:z-auto md:h-[clamp(440px,calc(100dvh-340px),650px)] md:rounded-[30px] md:border flex flex-col overflow-hidden"
         aria-label={`Chat with ${conv.peerName}`}
       >
-        {/* Reference Top Bar inside chat card: HUB Chat + Customization Gear */}
-        <div className="relative z-20 px-4 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between border-b border-[#F0EDF2]/[0.06] bg-black/25 backdrop-blur-md shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="font-[var(--font-display)] text-[15px] font-bold tracking-tight text-[#F0EDF2]">
+        {/* Top Bar inside chat card: HUB Chat + Customization Gear (selective liquid glass) */}
+        <div className="relative z-20 hub-glass-chrome px-4 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2 flex items-center justify-between border-b border-white/[0.08] shrink-0">
+          <div className="flex items-center gap-2.5">
+            <span className="font-[var(--font-display)] text-[15px] font-bold tracking-[-0.02em] text-[#F3F6FC]">
               HUB Chat
             </span>
             {settings.privacy.disappearing !== 'off' && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium border border-[#F0EDF2]/12 bg-white/[0.05]"
+                className="inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.06em] border border-white/[0.1] bg-[#141B2D]"
                 style={{ color: 'var(--chat-accent)' }}
                 title={`Disappearing messages: ${DISAPPEARING_LABELS[settings.privacy.disappearing]}`}
               >
@@ -339,32 +340,33 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             )}
             {conv.muted && (
               <BellOff
-                className="h-3.5 w-3.5 text-[#F0EDF2]/45"
+                className="h-3.5 w-3.5 text-[#8E9BB0]"
                 aria-label="Notifications muted"
               />
             )}
           </div>
-          <button
-            type="button"
+          <PrecisionTileButton
+            compact
+            active={showCustomCard}
+            tone="cyan"
+            shape="square"
             onClick={() => setShowCustomCard((v) => !v)}
             aria-label="Chat customization"
             aria-pressed={showCustomCard}
-            className={`h-8 w-8 rounded-full flex items-center justify-center transition ${
-              showCustomCard
-                ? 'bg-white/[0.14] text-[#F0EDF2]'
-                : 'text-[#F0EDF2]/75 hover:text-[#F0EDF2] hover:bg-white/[0.08]'
-            }`}
+            className="text-[#8E9BB0] hover:text-[#F3F6FC]"
           >
             <Settings className="h-4 w-4" />
-          </button>
+          </PrecisionTileButton>
         </div>
 
         {/* Fixed Translucent Sub-Header */}
         <header className="hub-chat-header relative z-20 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2.5 shrink-0">
           {/* LEFT: Back arrow + Avatar + Online indicator */}
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <button
-              type="button"
+            <PrecisionTileButton
+              compact
+              tone="neutral"
+              shape="square"
               onClick={() => {
                 setActiveId(null);
                 setReplyTo(null);
@@ -373,10 +375,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 setShowCustomCard(false);
               }}
               aria-label="Back to messages"
-              className="h-9 w-9 rounded-full hub-chat-orb flex items-center justify-center text-[#F0EDF2] shrink-0"
+              className="text-[#F3F6FC] shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
-            </button>
+            </PrecisionTileButton>
 
             <button
               type="button"
@@ -393,7 +395,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 />
                 {conv.peerOnline && showActivityStatus && settings.privacy.onlineStatus && (
                   <span
-                    className="absolute bottom-0 right-0 z-20 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-[#17151D]"
+                    className="absolute bottom-0 right-0 z-20 h-2.5 w-2.5 rounded-full bg-[#C8FF00] border-2 border-[#0E1422]"
                     aria-label="Online"
                   />
                 )}
@@ -401,10 +403,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               {/* MIDDLE: Username + Activity + Music listening status */}
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#F0EDF2] group-hover:opacity-85 transition truncate leading-tight">
+                <p className="text-sm font-semibold text-[#F3F6FC] tracking-[-0.01em] group-hover:text-[#00F0FF] transition truncate leading-tight">
                   {conv.peerName}
                 </p>
-                <p className="text-[11px] text-[#F0EDF2]/56 truncate leading-tight mt-0.5">
+                <p className="text-[11px] text-[#8E9BB0] truncate leading-tight mt-0.5">
                   {showActivityStatus && settings.privacy.onlineStatus
                     ? conv.peerOnline
                       ? conv.peerActivity || 'Active now'
@@ -425,39 +427,46 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           </div>
 
           {/* RIGHT: Voice call + Video call + Three-dot menu */}
-          <div className="relative flex items-center gap-1 shrink-0">
-            <button
-              type="button"
+          <div className="relative flex items-center gap-1.5 shrink-0">
+            <PrecisionTileButton
+              compact
+              tone="cyan"
+              shape="square"
               onClick={() => setCallMode('voice')}
               aria-label={`Start voice call with ${conv.peerName}`}
-              className="h-9 w-9 rounded-full flex items-center justify-center text-[#F0EDF2]/80 hover:text-[#F0EDF2] hover:bg-white/[0.08] transition"
+              className="text-[#8E9BB0] hover:text-[#00F0FF]"
             >
               <Phone className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
+            </PrecisionTileButton>
+            <PrecisionTileButton
+              compact
+              tone="cyan"
+              shape="square"
               onClick={() => setCallMode('video')}
               aria-label={`Start video call with ${conv.peerName}`}
-              className="h-9 w-9 rounded-full flex items-center justify-center text-[#F0EDF2]/80 hover:text-[#F0EDF2] hover:bg-white/[0.08] transition"
+              className="text-[#8E9BB0] hover:text-[#00F0FF]"
             >
               <Video className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
+            </PrecisionTileButton>
+            <PrecisionTileButton
+              compact
+              active={menuOpen}
+              tone="cyan"
+              shape="square"
               onClick={() => {
                 setMenuOpen((v) => !v);
                 setManageExpanded(false);
               }}
               aria-label="Conversation options"
               aria-expanded={menuOpen}
-              className="h-9 w-9 rounded-full flex items-center justify-center text-[#F0EDF2]/80 hover:text-[#F0EDF2] hover:bg-white/[0.08] transition"
+              className="text-[#8E9BB0] hover:text-[#F3F6FC]"
             >
               <MoreVertical className="h-4 w-4" />
-            </button>
+            </PrecisionTileButton>
 
             {menuOpen && (
               <div
-                className="absolute right-0 top-[calc(100%+6px)] z-30 hub-chat-popover rounded-2xl p-1.5 min-w-[224px] liquid-modal-in"
+                className="absolute right-0 top-[calc(100%+6px)] z-30 hub-chat-popover rounded-[12px] p-1.5 min-w-[224px] liquid-modal-in"
                 role="menu"
               >
                 <button
@@ -467,7 +476,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setMenuOpen(false);
                     setSettingsModalSection('themes');
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                 >
                   <Settings className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
                   Chat settings
@@ -480,7 +489,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       setMenuOpen(false);
                       onOpenProfile(conv.peerId);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                   >
                     <User className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
                     View profile
@@ -493,7 +502,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setMenuOpen(false);
                     setSearchOpen(true);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                 >
                   <Search className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
                   Search in conversation
@@ -505,7 +514,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setMenuOpen(false);
                     setInfoSheetTab('media');
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                 >
                   <ImageIcon className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
                   Media, links and files
@@ -517,7 +526,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setMenuOpen(false);
                     onUpdateConversationMeta(conv.id, { muted: !conv.muted });
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                 >
                   {conv.muted ? (
                     <Bell className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
@@ -531,25 +540,25 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={() => setManageExpanded((v) => !v)}
-                  className="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-white/[0.08] transition text-left"
+                  className="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
                 >
                   <span className="inline-flex items-center gap-2.5">
                     <SlidersHorizontal className="h-3.5 w-3.5" style={{ color: 'var(--chat-accent)' }} />
                     Manage conversation
                   </span>
                   <ChevronRight
-                    className={`h-3.5 w-3.5 text-[#F0EDF2]/50 transition ${manageExpanded ? 'rotate-90' : ''}`}
+                    className={`h-3.5 w-3.5 text-[#8E9BB0] transition ${manageExpanded ? 'rotate-90' : ''}`}
                   />
                 </button>
                 {manageExpanded && (
-                  <div className="pl-4 pr-1 py-0.5 space-y-0.5 border-l border-[#F0EDF2]/10 ml-4 my-0.5">
+                  <div className="pl-4 pr-1 py-0.5 space-y-0.5 border-l border-white/[0.1] ml-4 my-0.5">
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         onUpdateConversationMeta(conv.id, { pinned: !conv.pinned });
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F0EDF2]/85 hover:bg-white/[0.07] text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F3F6FC]/90 hover:bg-white/[0.07] text-left"
                     >
                       <Pin className="h-3 w-3" />
                       {conv.pinned ? 'Unpin chat' : 'Pin chat'}
@@ -561,7 +570,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         onUpdateConversationMeta(conv.id, { archived: !conv.archived });
                         if (!conv.archived) setActiveId(null);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F0EDF2]/85 hover:bg-white/[0.07] text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F3F6FC]/90 hover:bg-white/[0.07] text-left"
                     >
                       <Archive className="h-3 w-3" />
                       {conv.archived ? 'Unarchive chat' : 'Archive chat'}
@@ -573,7 +582,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         const nextUnread = conv.unreadCount > 0 ? 0 : 1;
                         onUpdateConversationMeta(conv.id, { unreadCount: nextUnread });
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F0EDF2]/85 hover:bg-white/[0.07] text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#F3F6FC]/90 hover:bg-white/[0.07] text-left"
                     >
                       <MailOpen className="h-3 w-3" />
                       {conv.unreadCount > 0 ? 'Mark as read' : 'Mark as unread'}
@@ -581,7 +590,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                 )}
 
-                <div className="my-1 border-t border-[#F0EDF2]/[0.08]" />
+                <div className="my-1 border-t border-white/[0.08]" />
                 <button
                   type="button"
                   role="menuitem"
@@ -589,7 +598,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     setMenuOpen(false);
                     onReportConversation(conv.id, conv.peerName);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-200 hover:bg-amber-500/15 transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-amber-200 hover:bg-amber-500/15 transition text-left"
                 >
                   <Flag className="h-3.5 w-3.5" />
                   Report conversation
@@ -602,7 +611,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     onBlockUser(conv.peerId);
                     setActiveId(null);
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition text-left"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-200 hover:bg-rose-500/20 transition text-left"
                 >
                   <Ban className="h-3.5 w-3.5" />
                   Block user
@@ -612,22 +621,22 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           </div>
         </header>
 
-        {/* Search-in-conversation bar */}
+        {/* Search-in-conversation bar (solid Deep Graphite) */}
         {searchOpen && (
-          <div className="px-3 sm:px-4 py-2 border-b border-[#F0EDF2]/[0.08] bg-[#17151D]/80 backdrop-blur-md flex items-center gap-2 shrink-0">
-            <Search className="h-3.5 w-3.5 text-[#F0EDF2]/45 shrink-0" />
+          <div className="px-3 sm:px-4 py-2 border-b border-white/[0.08] bg-[#0E1422] flex items-center gap-2 shrink-0">
+            <Search className="h-3.5 w-3.5 text-[#8E9BB0] shrink-0" />
             <input
               type="text"
               value={threadQuery}
               onChange={(e) => setThreadQuery(e.target.value)}
               placeholder="Search messages or filenames…"
               autoFocus
-              className="flex-1 bg-transparent text-xs text-[#F0EDF2] placeholder:text-[#F0EDF2]/40 focus:outline-none"
+              className="flex-1 bg-transparent text-xs text-[#F3F6FC] placeholder:text-[#8E9BB0] focus:outline-none"
             />
             {threadQuery && (
-              <span className="text-[11px] text-[#F0EDF2]/50 tabular-nums">
+              <MicroLabel className="shrink-0">
                 {visibleMessages.length} found
-              </span>
+              </MicroLabel>
             )}
             <button
               type="button"
@@ -636,7 +645,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 setThreadQuery('');
               }}
               aria-label="Close message search"
-              className="h-6 w-6 rounded-full flex items-center justify-center text-[#F0EDF2]/65 hover:text-[#F0EDF2] hover:bg-white/[0.08]"
+              className="h-7 w-7 rounded-[8px] flex items-center justify-center text-[#8E9BB0] hover:text-[#F3F6FC] hover:bg-white/[0.08]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -654,23 +663,23 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 setInfoSheetTab('pinned');
               }
             }}
-            className="w-full px-4 py-2 border-b border-[#F0EDF2]/[0.07] bg-white/[0.03] hover:bg-white/[0.05] transition flex items-center justify-between gap-2 text-left shrink-0"
+            className="w-full px-4 py-2 border-b border-white/[0.08] bg-[#0E1422] hover:bg-[#151D30] transition flex items-center justify-between gap-2 text-left shrink-0"
           >
             <div className="flex items-center gap-2 min-w-0">
               <Pin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--chat-accent)' }} />
               <div className="min-w-0">
-                <p className="text-[10.5px] font-medium" style={{ color: 'var(--chat-accent)' }}>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.06em]" style={{ color: 'var(--chat-accent)' }}>
                   Pinned message
                   {pinnedMessages.length > 1
                     ? ` · ${(pinnedCursor % pinnedMessages.length) + 1}/${pinnedMessages.length}`
                     : ''}
                 </p>
-                <p className="text-xs text-[#F0EDF2]/80 truncate">
+                <p className="text-xs text-[#F3F6FC]/85 truncate">
                   {activePinned.text || (activePinned.voice ? 'Voice message' : 'Attachment')}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-3.5 w-3.5 text-[#F0EDF2]/40 shrink-0" />
+            <ChevronRight className="h-3.5 w-3.5 text-[#8E9BB0] shrink-0" />
           </button>
         )}
 
@@ -688,10 +697,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 alt={conv.peerName}
                 size="lg"
               />
-              <p className="font-[var(--font-display)] text-base font-semibold text-[#F0EDF2] mt-1">
+              <p className="font-[var(--font-display)] text-base font-semibold tracking-[-0.02em] text-[#F3F6FC] mt-1">
                 {conv.peerName}
               </p>
-              <p className="text-xs text-[#F0EDF2]/55 max-w-xs">
+              <p className="text-xs text-[#8E9BB0] max-w-xs">
                 {threadQuery
                   ? `No messages match "${threadQuery}".`
                   : 'Say hello or share a photo, voice note, or file to start your conversation.'}
@@ -714,7 +723,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               <React.Fragment key={msg.id}>
                 {showDate && (
                   <div className="flex justify-center py-2">
-                    <span className="hub-date-pill rounded-full px-3 py-1 text-[11px] font-medium text-[#F0EDF2]/75 tabular-nums">
+                    <span className="hub-date-pill rounded-[8px] px-3 py-1 hub-micro-label text-[#8E9BB0]">
                       {formatChatDateSeparator(msg.createdAtMs)}
                     </span>
                   </div>
@@ -772,12 +781,12 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <div className="hub-bubble-in rounded-[20px] rounded-bl-md px-4 py-3 inline-flex items-center gap-1.5">
-                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#F0EDF2]/75" />
-                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#F0EDF2]/75" />
-                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#F0EDF2]/75" />
+                <div className="hub-bubble-in rounded-[16px] rounded-bl-[4px] px-4 py-3 inline-flex items-center gap-1.5">
+                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#00F0FF]/80" />
+                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#00F0FF]/80" />
+                  <span className="hub-typing-dot h-2 w-2 rounded-full bg-[#00F0FF]/80" />
                 </div>
-                <p className="px-1 text-[10.5px] text-[#F0EDF2]/50">
+                <p className="px-1 text-[10.5px] text-[#8E9BB0]">
                   {conv.peerName.split(' ')[0]} is typing…
                 </p>
               </div>
@@ -785,56 +794,56 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           )}
         </div>
 
-        {/* Reference-Matched Inline Chat Customization Card (toggleable via gear button) */}
+        {/* Inline Chat Customization Card (toggleable via gear button) */}
         {showCustomCard && !isRequest && (
           <div className="px-3 sm:px-4 pb-2.5 shrink-0 liquid-modal-in">
-            <div className="hub-chat-custom-card rounded-[22px] p-4 space-y-2.5">
+            <div className="hub-chat-custom-card rounded-[16px] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold text-[#F0EDF2]">
+                <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F3F6FC]">
                   Chat customization
                 </h3>
                 <button
                   type="button"
                   onClick={() => setSettingsModalSection('glass')}
                   aria-label="Open full chat settings"
-                  className="h-7 w-7 rounded-full flex items-center justify-center text-[#F0EDF2]/75 hover:text-[#F0EDF2] hover:bg-white/[0.08] transition"
+                  className="h-7 w-7 rounded-[8px] flex items-center justify-center text-[#8E9BB0] hover:text-[#F3F6FC] hover:bg-white/[0.08] transition"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                 </button>
               </div>
 
-              <div className="divide-y divide-[#F0EDF2]/[0.06] text-[13px]">
+              <div className="divide-y divide-white/[0.06] text-[13px]">
                 <button
                   type="button"
                   onClick={() => setSettingsModalSection('themes')}
                   className="w-full py-2 flex items-center justify-between gap-2 text-left hover:opacity-90 transition"
                 >
-                  <span className="text-[#F0EDF2]/88">Chat theme</span>
-                  <span className="text-[#F0EDF2]/58">{themePreset.label}</span>
+                  <span className="text-[#F3F6FC]">Chat theme</span>
+                  <span className="text-[#8E9BB0]">{themePreset.label}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSettingsModalSection('glass')}
                   className="w-full py-2 flex items-center justify-between gap-2 text-left hover:opacity-90 transition"
                 >
-                  <span className="text-[#F0EDF2]/88">Transparency</span>
-                  <span className="text-[#F0EDF2]/58">Adjustable</span>
+                  <span className="text-[#F3F6FC]">Transparency</span>
+                  <span className="text-[#8E9BB0]">Adjustable</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSettingsModalSection('notifications')}
                   className="w-full py-2 flex items-center justify-between gap-2 text-left hover:opacity-90 transition"
                 >
-                  <span className="text-[#F0EDF2]/88">Notifications</span>
-                  <Bell className="h-4 w-4 text-[#F0EDF2]/75" />
+                  <span className="text-[#F3F6FC]">Notifications</span>
+                  <Bell className="h-4 w-4 text-[#8E9BB0]" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setSettingsModalSection('privacy')}
                   className="w-full py-2 flex items-center justify-between gap-2 text-left hover:opacity-90 transition"
                 >
-                  <span className="text-[#F0EDF2]/88">Privacy</span>
-                  <Shield className="h-4 w-4 text-[#F0EDF2]/75" />
+                  <span className="text-[#F3F6FC]">Privacy</span>
+                  <Shield className="h-4 w-4 text-[#8E9BB0]" />
                 </button>
               </div>
             </div>
@@ -843,33 +852,35 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
         {/* Request Gate OR Reference 6-Control Composer */}
         {isRequest ? (
-          <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#F0EDF2]/10 bg-[#17151D]/85 backdrop-blur-xl space-y-3 shrink-0">
-            <div className="flex items-start gap-2.5 text-xs text-[#F0EDF2]/75">
-              <Shield className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--chat-accent)' }} />
+          <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/[0.08] bg-[#0E1422] space-y-3 shrink-0">
+            <div className="flex items-start gap-2.5 text-xs text-[#8E9BB0]">
+              <Shield className="h-4 w-4 shrink-0 mt-0.5 text-[#00F0FF]" />
               <p>
                 Message request from someone you don&rsquo;t follow. Accept to move this chat to your Inbox, or decline safely.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <ChamferButton
+                variant="primary"
+                size="md"
                 onClick={() => onRespondRequest(conv.id, 'accept')}
-                className="flex-1 rounded-full hub-chat-accent-btn py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-1.5"
+                className="flex-1"
               >
                 <Check className="h-4 w-4" />
                 Accept
-              </button>
-              <button
-                type="button"
+              </ChamferButton>
+              <ChamferButton
+                variant="outlined"
+                size="md"
                 onClick={() => {
                   onRespondRequest(conv.id, 'decline');
                   setActiveId(null);
                 }}
-                className="flex-1 rounded-full hub-chat-orb py-2.5 text-sm font-medium text-[#F0EDF2]/85 hover:text-rose-200 inline-flex items-center justify-center gap-1.5"
+                className="flex-1"
               >
                 <X className="h-4 w-4" />
                 Decline
-              </button>
+              </ChamferButton>
             </div>
           </div>
         ) : (
@@ -900,21 +911,22 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         }`}
       >
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <PrecisionTileButton
+            tone="neutral"
+            shape="square"
             onClick={onBack}
             aria-label="Back"
-            className="h-10 w-10 ice-orb-btn flex items-center justify-center text-white"
+            className="text-[#F3F6FC]"
           >
             <ArrowLeft className="h-4 w-4" />
-          </button>
+          </PrecisionTileButton>
           <div>
-            <h1 className="font-[var(--font-display)] text-2xl sm:text-[26px] font-bold tracking-tight text-white leading-tight">
+            <h1 className="font-[var(--font-display)] text-2xl sm:text-[26px] font-bold tracking-[-0.02em] text-[#F3F6FC] leading-tight">
               Messages
             </h1>
-            <p className="text-xs text-[var(--hub-muted)]">
-              Safe messaging — strangers arrive as requests first.
-            </p>
+            <MicroLabel className="block mt-0.5">
+              Safe messaging — strangers arrive as requests first
+            </MicroLabel>
           </div>
         </div>
       </div>
@@ -934,23 +946,23 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-[376px_minmax(0,1fr)] gap-4 items-start">
         {/* Conversation List */}
         <div className={`space-y-2.5 ${activeConversation ? 'hidden md:block' : 'block'}`}>
-          {/* Inbox Search Bar */}
-          <div className="flex items-center gap-2 rounded-full bg-[#17151D]/85 border border-[#F0EDF2]/10 px-3.5 py-2 focus-within:border-[#A99BCB]/40 transition">
-            <Search className="h-3.5 w-3.5 text-[#F0EDF2]/45 shrink-0" />
+          {/* Inbox Search Bar (solid Deep Graphite) */}
+          <div className="flex items-center gap-2 rounded-[12px] bg-[#0E1422] border border-white/[0.08] px-3.5 py-2.5 focus-within:border-[#00F0FF]/50 transition">
+            <Search className="h-3.5 w-3.5 text-[#8E9BB0] shrink-0" />
             <input
               type="text"
               value={inboxQuery}
               onChange={(e) => setInboxQuery(e.target.value)}
               placeholder="Search chats…"
               aria-label="Search conversations"
-              className="flex-1 bg-transparent text-xs text-[#F0EDF2] placeholder:text-[#F0EDF2]/40 focus:outline-none"
+              className="flex-1 bg-transparent text-xs text-[#F3F6FC] placeholder:text-[#8E9BB0] focus:outline-none"
             />
             {inboxQuery && (
               <button
                 type="button"
                 onClick={() => setInboxQuery('')}
                 aria-label="Clear search"
-                className="text-[#F0EDF2]/50 hover:text-[#F0EDF2]"
+                className="text-[#8E9BB0] hover:text-[#F3F6FC]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -958,7 +970,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           </div>
 
           {/* Filter Tabs: All / Unread / Pinned / Archived / Requests */}
-          <div className="flex flex-nowrap items-center gap-1 pb-0.5 overflow-x-auto no-scrollbar">
+          <div className="flex flex-nowrap items-center gap-1.5 pb-0.5 overflow-x-auto no-scrollbar">
             {INBOX_FILTER_LABELS.map((tab) => {
               const count = filterCounts[tab.id];
               const isActive = inboxFilter === tab.id;
@@ -967,17 +979,21 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setInboxFilter(tab.id)}
-                  className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition whitespace-nowrap inline-flex items-center gap-1 border ${
+                  className={`shrink-0 px-3 py-1.5 min-h-[34px] rounded-[8px] text-[10.5px] font-semibold uppercase tracking-[0.07em] transition whitespace-nowrap inline-flex items-center gap-1.5 border ${
                     isActive
-                      ? 'bg-[#393044] text-[#F0EDF2] border-[#A99BCB]/30'
-                      : 'bg-[#17151D]/65 text-[#F0EDF2]/60 hover:text-[#F0EDF2] border-[#F0EDF2]/[0.07]'
+                      ? 'bg-[#151D30] text-[#00F0FF] border-[#00F0FF]/45'
+                      : 'bg-[#0E1422] text-[#8E9BB0] hover:text-[#F3F6FC] border-white/[0.08]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {count > 0 && (
                     <span
-                      className={`text-[10px] tabular-nums ${
-                        isActive ? 'text-[#A99BCB]' : 'text-[#F0EDF2]/45'
+                      className={`text-[10px] font-mono tabular-nums ${
+                        tab.id === 'unread' && count > 0
+                          ? 'text-[#C8FF00]'
+                          : isActive
+                            ? 'text-[#00F0FF]'
+                            : 'text-[#8E9BB0]'
                       }`}
                     >
                       {count}
@@ -988,9 +1004,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             })}
           </div>
 
-          <section className="hub-chat-shell rounded-[26px] divide-y divide-[#F0EDF2]/[0.06] overflow-visible">
+          <section className="bg-[#0E1422] border border-white/[0.08] rounded-[18px] divide-y divide-white/[0.06] overflow-visible">
             {displayedList.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#F0EDF2]/55">
+              <div className="p-8 text-center text-sm text-[#8E9BB0]">
                 {inboxQuery
                   ? `No chats matching "${inboxQuery}".`
                   : inboxFilter === 'unread'
@@ -1016,13 +1032,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   <div
                     key={conv.id}
                     className={`relative px-3.5 py-3 flex items-center justify-between gap-2 transition ${
-                      isFirst ? 'rounded-t-[26px]' : ''
-                    } ${isLast ? 'rounded-b-[26px]' : ''} ${
+                      isFirst ? 'rounded-t-[18px]' : ''
+                    } ${isLast ? 'rounded-b-[18px]' : ''} ${
                       isSelected
-                        ? 'bg-[#393044]/55'
+                        ? 'bg-[#151D30] shadow-[inset_2px_0_0_#00F0FF]'
                         : conv.unreadCount > 0
-                          ? 'bg-[#35313B]/42'
-                          : 'hover:bg-[#35313B]/30'
+                          ? 'bg-[#141B2D]/75'
+                          : 'hover:bg-[#151D30]/60'
                     }`}
                   >
                     <button
@@ -1039,43 +1055,49 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         />
                         {conv.peerOnline && showActivityStatus && (
                           <span
-                            className="absolute bottom-0 right-0 z-20 h-3 w-3 rounded-full bg-emerald-400 border-2 border-[#17151D]"
+                            className="absolute bottom-0 right-0 z-20 h-3 w-3 rounded-full bg-[#C8FF00] border-2 border-[#0E1422]"
                             aria-label="Online"
                           />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="inline-flex items-center gap-1 min-w-0">
-                            <span className="text-sm font-semibold text-[#F0EDF2] truncate">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <span
+                              className={`text-sm tracking-[-0.01em] truncate ${
+                                conv.unreadCount > 0
+                                  ? 'font-bold text-[#F3F6FC]'
+                                  : 'font-semibold text-[#F3F6FC]'
+                              }`}
+                            >
                               {conv.peerName}
                             </span>
                             {conv.pinned && (
                               <Pin
-                                className="h-3 w-3 text-[#A99BCB] shrink-0"
+                                className="h-3 w-3 text-[#8B5CF6] shrink-0"
                                 aria-label="Pinned"
                               />
                             )}
                             {conv.muted && (
                               <BellOff
-                                className="h-3 w-3 text-[#F0EDF2]/40 shrink-0"
+                                className="h-3 w-3 text-[#8E9BB0]/60 shrink-0"
                                 aria-label="Muted"
                               />
                             )}
                             {hasDisappearing && (
                               <Clock
-                                className="h-3 w-3 text-[#A99BCB]/80 shrink-0"
+                                className="h-3 w-3 text-[#00F0FF]/80 shrink-0"
                                 aria-label="Disappearing messages on"
                               />
                             )}
                           </span>
-                          <span className="text-[10.5px] text-[#F0EDF2]/50 tabular-nums shrink-0">
+                          <MicroLabel className="shrink-0">
                             {formatRelativeTime(conv.updatedAtMs)}
-                          </span>
+                          </MicroLabel>
                         </div>
                         <p
                           className={`text-xs truncate mt-0.5 ${
-                            conv.unreadCount > 0 ? 'text-[#F0EDF2]/90 font-medium' : 'text-[#F0EDF2]/60'
+                            conv.unreadCount > 0 ? 'text-[#F3F6FC] font-medium' : 'text-[#8E9BB0]'
                           }`}
                         >
                           {conv.lastMessage}
@@ -1084,32 +1106,36 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     </button>
 
                     {inboxFilter === 'requests' ? (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <ChamferButton
+                          variant="primary"
+                          size="sm"
                           onClick={() => onRespondRequest(conv.id, 'accept')}
                           aria-label={`Accept request from ${conv.peerName}`}
-                          className="rounded-full hub-chat-accent-btn px-2.5 py-1 text-[11px] font-semibold"
+                          className="px-3 py-1.5 min-h-[36px]"
                         >
                           Accept
-                        </button>
+                        </ChamferButton>
                         <button
                           type="button"
                           onClick={() => onRespondRequest(conv.id, 'decline')}
                           aria-label={`Decline request from ${conv.peerName}`}
-                          className="rounded-full hub-chat-orb px-2.5 py-1 text-[11px] font-medium text-[#F0EDF2]/80 hover:text-rose-200"
+                          className="rounded-[8px] bg-[#141B2D] border border-white/[0.08] px-2.5 py-1.5 min-h-[36px] text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8E9BB0] hover:text-rose-200 hover:border-rose-400/40 transition"
                         >
                           Decline
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         {conv.unreadCount > 0 && (
                           <span
-                            className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#A99BCB] text-[#101014] text-[10.5px] font-bold flex items-center justify-center tabular-nums"
+                            className="inline-flex items-center gap-1.5"
                             aria-label={`${conv.unreadCount} unread messages`}
                           >
-                            {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
+                            <span className="h-2 w-2 rounded-full bg-[#C8FF00] shadow-[0_0_8px_rgba(200,255,0,0.65)]" />
+                            <span className="font-mono text-[10.5px] font-bold text-[#C8FF00] tabular-nums">
+                              {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
+                            </span>
                           </span>
                         )}
                         <button
@@ -1120,7 +1146,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             setRowMenuId(rowMenuOpen ? null : conv.id);
                           }}
                           aria-label={`Actions for ${conv.peerName}`}
-                          className="h-7 w-7 rounded-full flex items-center justify-center text-[#F0EDF2]/45 hover:text-[#F0EDF2] hover:bg-white/[0.08] transition"
+                          className="h-8 w-8 rounded-[8px] flex items-center justify-center text-[#8E9BB0] hover:text-[#F3F6FC] hover:bg-white/[0.08] transition"
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
                         </button>
@@ -1130,7 +1156,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     {rowMenuOpen && (
                       <div
                         data-row-menu="true"
-                        className="absolute right-2 top-[calc(100%-4px)] z-30 hub-chat-popover rounded-2xl p-1.5 min-w-[168px] liquid-modal-in"
+                        className="absolute right-2 top-[calc(100%-4px)] z-30 hub-chat-popover rounded-[12px] p-1.5 min-w-[168px] liquid-modal-in"
                         role="menu"
                       >
                         <button
@@ -1140,9 +1166,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             setRowMenuId(null);
                             onUpdateConversationMeta(conv.id, { pinned: !conv.pinned });
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-[#F0EDF2] hover:bg-white/[0.08] text-left"
+                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-[#F3F6FC] hover:bg-white/[0.08] text-left"
                         >
-                          <Pin className="h-3.5 w-3.5 text-[#A99BCB]" />
+                          <Pin className="h-3.5 w-3.5 text-[#8B5CF6]" />
                           {conv.pinned ? 'Unpin' : 'Pin chat'}
                         </button>
                         <button
@@ -1152,12 +1178,12 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             setRowMenuId(null);
                             onUpdateConversationMeta(conv.id, { muted: !conv.muted });
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-[#F0EDF2] hover:bg-white/[0.08] text-left"
+                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-[#F3F6FC] hover:bg-white/[0.08] text-left"
                         >
                           {conv.muted ? (
-                            <Bell className="h-3.5 w-3.5 text-[#A99BCB]" />
+                            <Bell className="h-3.5 w-3.5 text-[#00F0FF]" />
                           ) : (
-                            <BellOff className="h-3.5 w-3.5 text-[#A99BCB]" />
+                            <BellOff className="h-3.5 w-3.5 text-[#00F0FF]" />
                           )}
                           {conv.muted ? 'Unmute' : 'Mute'}
                         </button>
@@ -1169,9 +1195,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                             onUpdateConversationMeta(conv.id, { archived: !conv.archived });
                             if (!conv.archived && activeId === conv.id) setActiveId(null);
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-[#F0EDF2] hover:bg-white/[0.08] text-left"
+                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-[#F3F6FC] hover:bg-white/[0.08] text-left"
                         >
-                          <Archive className="h-3.5 w-3.5 text-[#A99BCB]" />
+                          <Archive className="h-3.5 w-3.5 text-[#8B5CF6]" />
                           {conv.archived ? 'Unarchive' : 'Archive'}
                         </button>
                         <button
@@ -1183,9 +1209,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                               unreadCount: conv.unreadCount > 0 ? 0 : 1,
                             });
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs text-[#F0EDF2] hover:bg-white/[0.08] text-left"
+                          className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-[#F3F6FC] hover:bg-white/[0.08] text-left"
                         >
-                          <MailOpen className="h-3.5 w-3.5 text-[#A99BCB]" />
+                          <MailOpen className="h-3.5 w-3.5 text-[#00F0FF]" />
                           {conv.unreadCount > 0 ? 'Mark as read' : 'Mark unread'}
                         </button>
                       </div>
@@ -1202,15 +1228,15 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           {activeConversation ? (
             renderThread(activeConversation)
           ) : (
-            <div className="hub-chat-shell rounded-[30px] h-[clamp(440px,calc(100dvh-340px),650px)] flex flex-col items-center justify-center p-8 text-center space-y-3">
-              <div className="h-12 w-12 rounded-2xl hub-chat-orb flex items-center justify-center text-[#A99BCB]">
+            <div className="bg-[#0E1422] border border-white/[0.08] rounded-[24px] h-[clamp(440px,calc(100dvh-340px),650px)] flex flex-col items-center justify-center p-8 text-center space-y-3">
+              <div className="h-12 w-12 rounded-[12px] bg-[#141B2D] border border-white/[0.08] flex items-center justify-center text-[#00F0FF]">
                 <MessageCircle className="h-5 w-5" />
               </div>
-              <p className="font-[var(--font-display)] text-lg font-semibold text-[#F0EDF2]">
+              <p className="font-[var(--font-display)] text-lg font-semibold tracking-[-0.02em] text-[#F3F6FC]">
                 Select a conversation
               </p>
-              <p className="text-xs text-[#F0EDF2]/55 max-w-xs">
-                Pick a thread from your inbox, check pinned or archived chats, or customize each conversation&rsquo;s glass theme.
+              <p className="text-xs text-[#8E9BB0] max-w-xs">
+                Pick a thread from your inbox, check pinned or archived chats, or customize each conversation&rsquo;s theme.
               </p>
             </div>
           )}

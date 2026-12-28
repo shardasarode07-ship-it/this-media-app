@@ -10,6 +10,7 @@ import type {
 } from '../types/hub';
 import { countPostReposts, hasUserReposted } from '../utils/hubLogic';
 import { Avatar } from './GlassUI';
+import { ChamferButton, MicroLabel } from './GeometricControls';
 import { PostCard, type RepostAttribution } from './PostCard';
 
 interface HomeViewProps {
@@ -94,34 +95,34 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Editorial Header */}
       <header className="flex items-end justify-between gap-4 px-1 pt-1">
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-wide text-[var(--hub-muted)] tabular-nums">
+          <MicroLabel className="block">
             {todayLabel} · {posts.length} updates
-          </p>
+          </MicroLabel>
           <h1
-            className="mt-1 font-[var(--font-display)] text-[30px] sm:text-[38px] font-bold tracking-[-0.04em] leading-[1.02] text-[#F2F4F8]"
+            className="mt-1 font-[var(--font-display)] text-[30px] sm:text-[38px] font-bold tracking-[-0.02em] leading-[1.04] text-[#F3F6FC]"
             style={{ textWrap: 'balance' }}
           >
             {greeting}
           </h1>
         </div>
 
-        <button
-          type="button"
+        <ChamferButton
+          variant="primary"
+          size="sm"
           onClick={() => onOpenCreate('post')}
-          className="hub-primary-btn px-4 py-2.5 text-xs sm:text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4 stroke-[2.5]" />
           New post
-        </button>
+        </ChamferButton>
       </header>
 
-      {/* Open Floating Stories Strip — Editorial Rings with Acid-Lime Add Affordance */}
+      {/* Open Floating Stories Strip — Precision Neon Rings with Acid-Lime Add Tile */}
       <section aria-label="Stories" className="pb-6 border-b border-white/[0.08]">
         <div className="flex items-baseline justify-between px-1 mb-4">
-          <h2 className="font-[var(--font-display)] text-[15px] font-semibold text-[#F2F0F5] tracking-tight">
+          <h2 className="font-[var(--font-display)] text-[15px] font-semibold text-[#F3F6FC] tracking-[-0.02em]">
             Stories
           </h2>
-          <span className="font-mono text-[11px] text-[var(--hub-muted)] tabular-nums">24h</span>
+          <MicroLabel>24h live</MicroLabel>
         </div>
 
         <div
@@ -134,9 +135,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenCreate('story')}
-            className="flex flex-col items-center gap-2 shrink-0 w-[72px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50 rounded-xl"
+            className="flex flex-col items-center gap-2 shrink-0 w-[72px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/55 rounded-xl"
           >
-            <div className="relative p-[2.5px] rounded-full border border-dashed border-white/25 group-hover:border-[var(--hub-accent)] transition-colors">
+            <div className="relative p-[2.5px] rounded-full border border-dashed border-white/20 group-hover:border-[#00F0FF] transition-colors bg-[#060913]">
               <Avatar
                 initials={me.avatarInitials}
                 tone={me.avatarTone}
@@ -144,13 +145,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 size="story"
               />
               <span
-                className="absolute -bottom-0.5 -right-0.5 h-5 w-5 rounded-[6px_2px_6px_6px] text-[#05080f] border-2 border-[#080b12] flex items-center justify-center transition-transform group-hover:scale-110"
-                style={{ backgroundColor: 'var(--hub-accent-3)' }}
+                className="absolute -bottom-0.5 -right-0.5 h-5 w-5 rounded-[5px_2px_5px_5px] text-[#060913] border-2 border-[#060913] flex items-center justify-center transition-transform group-hover:scale-110"
+                style={{ backgroundColor: '#C8FF00' }}
               >
                 <Plus className="h-3 w-3 stroke-[2.75]" />
               </span>
             </div>
-            <span className="text-[11.5px] font-medium text-[#E0DDE7] truncate w-full text-center">
+            <span className="text-[11.5px] font-medium text-[#F3F6FC] truncate w-full text-center">
               Your story
             </span>
           </button>
@@ -160,7 +161,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               key={story.id}
               type="button"
               onClick={() => onOpenStory(idx)}
-              className="flex flex-col items-center gap-2 shrink-0 w-[72px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50 rounded-xl transition-transform hover:-translate-y-0.5"
+              className="flex flex-col items-center gap-2 shrink-0 w-[72px] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/55 rounded-xl transition-transform hover:-translate-y-0.5"
             >
               <Avatar
                 initials={story.authorInitials}
@@ -169,7 +170,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 size="story"
                 ring={story.viewed ? 'viewed' : 'active'}
               />
-              <span className="text-[11.5px] text-[#C5C1CE] group-hover:text-white transition-colors truncate w-full text-center">
+              <span
+                className={`text-[11.5px] transition-colors truncate w-full text-center ${
+                  story.viewed
+                    ? 'text-[#8E9BB0] group-hover:text-[#F3F6FC]'
+                    : 'text-[#F3F6FC] font-medium group-hover:text-[#00F0FF]'
+                }`}
+              >
                 {story.authorName.split(' ')[0]}
               </span>
             </button>
@@ -180,27 +187,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Asymmetrical Editorial Feed */}
       <section aria-label="Posts feed" className="space-y-6">
         <div className="flex items-baseline justify-between px-1">
-          <h2 className="font-[var(--font-display)] text-[15px] font-semibold text-[#F2F4F8] tracking-tight">
+          <h2 className="font-[var(--font-display)] text-[15px] font-semibold text-[#F3F6FC] tracking-[-0.02em]">
             Following
           </h2>
-          <span className="font-mono text-[11px] text-[var(--hub-accent-2)]">editorial stream</span>
+          <MicroLabel tone="violet">editorial stream</MicroLabel>
         </div>
 
         {feedEntries.length === 0 ? (
-          <div className="glass-panel rounded-[20px] p-10 text-center space-y-3">
-            <p className="font-[var(--font-display)] text-lg font-semibold text-white">
+          <div className="bg-[#0E1422] border border-white/[0.08] rounded-[16px] p-10 text-center space-y-3">
+            <p className="font-[var(--font-display)] text-lg font-semibold tracking-[-0.02em] text-[#F3F6FC]">
               Quiet feed right now
             </p>
-            <p className="text-sm text-[var(--hub-muted)] max-w-xs mx-auto">
+            <p className="text-sm text-[#8E9BB0] max-w-xs mx-auto">
               Share a photo, thought, or campus update to get things moving.
             </p>
-            <button
-              type="button"
-              onClick={() => onOpenCreate('post')}
-              className="mt-2 hub-primary-btn px-5 py-2.5 text-sm"
-            >
-              Create your first post
-            </button>
+            <div className="pt-2 flex justify-center">
+              <ChamferButton
+                variant="primary"
+                size="md"
+                onClick={() => onOpenCreate('post')}
+              >
+                Create your first post
+              </ChamferButton>
+            </div>
           </div>
         ) : (
           feedEntries.map(({ key, post, repostAttribution }) => {

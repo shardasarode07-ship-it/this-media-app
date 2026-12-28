@@ -136,14 +136,14 @@ export const LiquidIceBackdrop: React.FC<{ ambientTextureUrl: string }> = ({
         style={{ backgroundColor: 'var(--hub-orb-3)' }}
       />
 
-      {/* Whisper-subtle geometric dot matrix for experimental depth */}
+      {/* Subtle dot grid anchored near top center */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.045]"
+        className="pointer-events-none absolute inset-0 opacity-[0.03]"
         style={{
-          backgroundImage: 'radial-gradient(rgba(216,228,245,0.65) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 30%, black 20%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 30%, black 20%, transparent 100%)',
+          backgroundImage: 'radial-gradient(rgba(243,246,252,0.7) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+          maskImage: 'radial-gradient(ellipse 70% 55% at 50% 18%, black 15%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 55% at 50% 18%, black 15%, transparent 100%)',
         }}
       />
 
@@ -151,44 +151,11 @@ export const LiquidIceBackdrop: React.FC<{ ambientTextureUrl: string }> = ({
       <img
         src={ambientTextureUrl}
         alt=""
-        className="h-full w-full object-cover opacity-[0.028] mix-blend-screen"
+        className="h-full w-full object-cover opacity-[0.02] mix-blend-screen"
       />
 
-      {/* Whisper-subtle cyan/violet vector curves */}
-      <svg
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.26]"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="hubSilkA" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="var(--hub-accent)" stopOpacity="0" />
-            <stop offset="48%" stopColor="var(--hub-accent)" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="var(--hub-accent-2)" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="hubSilkB" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="var(--hub-accent-2)" stopOpacity="0" />
-            <stop offset="50%" stopColor="var(--hub-accent-2)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="var(--hub-accent-3)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M -120 190 C 260 40, 580 310, 980 130 C 1220 20, 1380 110, 1560 55"
-          fill="none"
-          stroke="url(#hubSilkA)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M -80 640 C 300 440, 620 770, 1020 520 C 1260 370, 1410 470, 1580 400"
-          fill="none"
-          stroke="url(#hubSilkB)"
-          strokeWidth="1.2"
-        />
-      </svg>
-
-      {/* Restrained midnight-navy vignette for crisp editorial legibility */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgba(8,11,18,0.46)_68%,rgba(5,7,12,0.82)_100%)]" />
+      {/* Restrained Midnight Navy vignette for crisp contrast */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_0%,rgba(6,9,19,0.52)_68%,rgba(4,6,14,0.86)_100%)]" />
     </div>
   );
 };

@@ -263,7 +263,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
                   <Heart className="h-24 w-24 fill-rose-400 text-rose-400 drop-shadow-[0_0_24px_rgba(251,113,133,0.75)] animate-ping" />
                 )}
                 {isPaused && likeBurstId !== reel.id && (
-                  <span className="h-16 w-16 rounded-full bg-black/45 backdrop-blur-md border border-white/25 text-white flex items-center justify-center liquid-modal-in">
+                  <span className="h-16 w-16 rounded-full hub-media-glass text-[#F3F6FC] flex items-center justify-center liquid-modal-in">
                     <Play className="h-7 w-7 fill-current ml-1" />
                   </span>
                 )}

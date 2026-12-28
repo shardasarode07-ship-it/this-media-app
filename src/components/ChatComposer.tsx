@@ -475,7 +475,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       {/* Attachment menu popover */}
       {attachMenuOpen && (
         <div
-          className="absolute bottom-[calc(100%-4px)] left-3 sm:left-4 z-30 hub-chat-popover rounded-2xl p-2 flex flex-col gap-1 min-w-[205px] liquid-modal-in"
+          className="absolute bottom-[calc(100%-4px)] left-3 sm:left-4 z-30 hub-chat-popover rounded-[12px] p-1.5 flex flex-col gap-0.5 min-w-[205px] liquid-modal-in"
           role="menu"
           aria-label="Attachment options"
         >
@@ -483,45 +483,45 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             role="menuitem"
             onClick={() => photoInputRef.current?.click()}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-[var(--chat-in)]/70 transition text-left"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
           >
-            <ImageIcon className="h-4 w-4 text-[var(--chat-accent)]" />
+            <ImageIcon className="h-4 w-4 text-[#00F0FF]" />
             Photos
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => videoInputRef.current?.click()}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-[var(--chat-in)]/70 transition text-left"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
           >
-            <Film className="h-4 w-4 text-[var(--chat-accent)]" />
+            <Film className="h-4 w-4 text-[#00F0FF]" />
             Videos
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => cameraInputRef.current?.click()}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-[var(--chat-in)]/70 transition text-left"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
           >
-            <Camera className="h-4 w-4 text-[var(--chat-accent)]" />
+            <Camera className="h-4 w-4 text-[#00F0FF]" />
             Camera
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-[var(--chat-in)]/70 transition text-left"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
           >
-            <FileText className="h-4 w-4 text-[#C4A88E]" />
+            <FileText className="h-4 w-4 text-[#8B5CF6]" />
             Files
           </button>
           <button
             type="button"
             role="menuitem"
             onClick={() => multiInputRef.current?.click()}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F0EDF2] hover:bg-[var(--chat-in)]/70 transition text-left"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#F3F6FC] hover:bg-white/[0.08] transition text-left"
           >
-            <Images className="h-4 w-4 text-[var(--chat-accent)]" />
+            <Images className="h-4 w-4 text-[#00F0FF]" />
             Multiple media
           </button>
         </div>
@@ -563,12 +563,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         </div>
       )}
 
-      {/* Active Edit Message Banner */}
+      {/* Active Edit Message Banner (solid Deep Graphite) */}
       {editingMessage && (
-        <div className="mb-2 flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl bg-[#17151D]/88 border border-[var(--chat-accent)]/30 backdrop-blur-md">
+        <div className="mb-2 flex items-center justify-between gap-3 px-3.5 py-2 rounded-[12px] bg-[#0E1422] border border-[#00F0FF]/35">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[var(--chat-accent)]">Editing message</p>
-            <p className="text-xs text-[#F0EDF2]/65 truncate">{editingMessage.text}</p>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#00F0FF]">
+              Editing message
+            </p>
+            <p className="text-xs text-[#8E9BB0] truncate">{editingMessage.text}</p>
           </div>
           <button
             type="button"
@@ -577,27 +579,27 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               onCancelEdit();
             }}
             aria-label="Cancel edit"
-            className="h-7 w-7 rounded-full hover:bg-white/10 flex items-center justify-center text-[#F0EDF2]/70 hover:text-[#F0EDF2] shrink-0"
+            className="h-7 w-7 rounded-[8px] hover:bg-white/10 flex items-center justify-center text-[#8E9BB0] hover:text-[#F3F6FC] shrink-0"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      {/* Active Reply Quote Banner */}
+      {/* Active Reply Quote Banner (solid Deep Graphite) */}
       {!editingMessage && replyTo && (
-        <div className="mb-2 flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl bg-[#17151D]/85 border border-[#F0EDF2]/10 backdrop-blur-md">
+        <div className="mb-2 flex items-center justify-between gap-3 px-3.5 py-2 rounded-[12px] bg-[#0E1422] border border-white/[0.08] border-l-2 border-l-[#00F0FF]/70">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-[var(--chat-accent)] truncate">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#00F0FF] truncate">
               Replying to {replyTo.senderName}
             </p>
-            <p className="text-xs text-[#F0EDF2]/70 truncate">{replyTo.text}</p>
+            <p className="text-xs text-[#8E9BB0] truncate">{replyTo.text}</p>
           </div>
           <button
             type="button"
             onClick={onClearReply}
             aria-label="Cancel reply"
-            className="h-7 w-7 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white shrink-0"
+            className="h-7 w-7 rounded-[8px] hover:bg-white/10 flex items-center justify-center text-[#8E9BB0] hover:text-[#F3F6FC] shrink-0"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -610,16 +612,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           {queuedAttachments.map((att) => (
             <div
               key={att.id}
-              className="relative shrink-0 rounded-2xl border border-[#F0EDF2]/14 bg-[#101014]/65 overflow-hidden"
+              className="relative shrink-0 rounded-[12px] border border-white/[0.1] bg-[#0E1422] overflow-hidden"
             >
               {att.kind === 'image' ? (
                 <img src={att.url} alt={att.name} className="h-16 w-16 object-cover" />
               ) : (
                 <div className="h-16 px-3 flex items-center gap-2 max-w-[170px]">
-                  <FileText className="h-4 w-4 text-[var(--chat-accent)] shrink-0" />
+                  <FileText className="h-4 w-4 text-[#00F0FF] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-[#F0EDF2] truncate">{att.name}</p>
-                    <p className="text-[10px] text-[#F0EDF2]/50 tabular-nums">
+                    <p className="text-[11px] font-medium text-[#F3F6FC] truncate">{att.name}</p>
+                    <p className="text-[10px] font-mono text-[#8E9BB0] tabular-nums">
                       {formatFileSize(att.sizeBytes) || att.kind}
                     </p>
                   </div>
@@ -640,18 +642,18 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
       {/* Voice Recording Bar OR Preview-Before-Send Bar OR Standard Composer */}
       {isRecording ? (
-        <div className="hub-composer-capsule rounded-[28px] px-3 py-2 flex items-center gap-2.5">
+        <div className="hub-composer-capsule rounded-[16px] px-3 py-2 flex items-center gap-2.5">
           <button
             type="button"
             onClick={cancelRecording}
             aria-label="Delete recording"
-            className="h-9 w-9 rounded-full bg-white/[0.08] hover:bg-rose-500/25 text-slate-300 hover:text-rose-200 flex items-center justify-center shrink-0 transition"
+            className="h-9 w-9 rounded-[10px] bg-[#141B2D] border border-white/[0.08] hover:border-rose-400/40 text-[#8E9BB0] hover:text-rose-200 flex items-center justify-center shrink-0 transition"
           >
             <Trash2 className="h-4 w-4" />
           </button>
 
           <span className="h-2.5 w-2.5 rounded-full bg-rose-400 hub-rec-dot shrink-0" aria-hidden="true" />
-          <span className="text-xs font-medium text-[#F0EDF2] tabular-nums shrink-0">
+          <span className="text-xs font-mono font-medium text-[#F3F6FC] tabular-nums shrink-0">
             {formatAudioDuration(recSeconds)}
           </span>
 
@@ -659,7 +661,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             {recBars.map((h, i) => (
               <span
                 key={i}
-                className="flex-1 rounded-full bg-[var(--chat-accent)]/85 transition-all duration-150"
+                className="flex-1 rounded-full bg-[#00F0FF] transition-all duration-150"
                 style={{ height: `${Math.max(20, Math.round(h * 100))}%` }}
               />
             ))}
@@ -669,18 +671,19 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={stopRecordingForPreview}
             aria-label="Stop and preview recording"
-            className="h-9 w-9 rounded-full hub-chat-accent-btn flex items-center justify-center shrink-0"
+            className="hub-chamfer-btn hub-chamfer-primary h-10 w-10 flex items-center justify-center shrink-0"
+            style={{ ['--hub-chamfer' as string]: '8px' }}
           >
             <Square className="h-3.5 w-3.5 fill-current" />
           </button>
         </div>
       ) : recordedDraft ? (
-        <div className="hub-composer-capsule rounded-[28px] px-3 py-2 flex items-center gap-2.5">
+        <div className="hub-composer-capsule rounded-[16px] px-3 py-2 flex items-center gap-2.5">
           <button
             type="button"
             onClick={clearRecordedDraft}
             aria-label="Delete recorded voice note"
-            className="h-9 w-9 rounded-full bg-white/[0.08] hover:bg-rose-500/25 text-slate-300 hover:text-rose-200 flex items-center justify-center shrink-0 transition"
+            className="h-9 w-9 rounded-[10px] bg-[#141B2D] border border-white/[0.08] hover:border-rose-400/40 text-[#8E9BB0] hover:text-rose-200 flex items-center justify-center shrink-0 transition"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -689,7 +692,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={toggleDraftPreview}
             aria-label={previewPlaying ? 'Pause preview' : 'Play preview'}
-            className="h-9 w-9 rounded-full hub-chat-orb flex items-center justify-center shrink-0"
+            className="h-9 w-9 rounded-[10px] bg-[#141B2D] border border-white/[0.08] text-[#F3F6FC] hover:border-[#00F0FF]/45 flex items-center justify-center shrink-0 transition"
           >
             {previewPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-[1px]" />}
           </button>
@@ -698,13 +701,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             {recordedDraft.waveform.slice(0, 22).map((h, i) => (
               <span
                 key={i}
-                className="flex-1 rounded-full bg-[var(--chat-accent)]/75"
+                className="flex-1 rounded-full bg-[#00F0FF]/80"
                 style={{ height: `${Math.max(22, Math.round(h * 100))}%` }}
               />
             ))}
           </div>
 
-          <span className="text-[11px] font-medium text-[#F0EDF2]/75 tabular-nums shrink-0">
+          <span className="text-[11px] font-mono font-medium text-[#8E9BB0] tabular-nums shrink-0">
             {formatAudioDuration(recordedDraft.durationSec)}
           </span>
 
@@ -712,7 +715,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={sendRecordedDraft}
             aria-label="Send voice message"
-            className="h-9 w-9 rounded-full hub-chat-accent-btn flex items-center justify-center shrink-0"
+            className="hub-chamfer-btn hub-chamfer-primary h-10 w-10 flex items-center justify-center shrink-0"
+            style={{ ['--hub-chamfer' as string]: '8px' }}
           >
             <Send className="h-4 w-4" />
           </button>
@@ -723,7 +727,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             e.preventDefault();
             submitMessage();
           }}
-          className="hub-composer-capsule rounded-[28px] px-2 py-1.5 flex items-end gap-1"
+          className="hub-composer-capsule rounded-[16px] px-2 py-2 flex items-end gap-1.5"
         >
           {/* 1. Plus (+) attachment */}
           <button
@@ -733,13 +737,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               setEmojiOpen(false);
             }}
             aria-label="Add attachment"
-            className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-95 ${
+            className={`h-10 w-10 rounded-[10px] border flex items-center justify-center shrink-0 transition active:scale-95 ${
               attachMenuOpen
-                ? 'bg-[var(--chat-accent)]/22 text-[var(--chat-accent)]'
-                : 'text-[#F0EDF2]/65 hover:text-[#F0EDF2] hover:bg-[var(--chat-in)]/65'
+                ? 'bg-[#00F0FF]/15 border-[#00F0FF]/45 text-[#00F0FF]'
+                : 'bg-[#141B2D] border-white/[0.08] text-[#8E9BB0] hover:text-[#00F0FF] hover:border-[#00F0FF]/35'
             }`}
           >
-            <Plus className="h-4.5 w-4.5" />
+            <Plus className="h-4 w-4" />
           </button>
 
           {/* 2. Camera */}
@@ -747,9 +751,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={() => cameraInputRef.current?.click()}
             aria-label="Open camera"
-            className="h-9 w-9 rounded-full flex items-center justify-center text-[#F0EDF2]/65 hover:text-[#F0EDF2] hover:bg-[var(--chat-in)]/65 shrink-0 transition active:scale-95"
+            className="h-10 w-10 rounded-[10px] bg-[#141B2D] border border-white/[0.08] flex items-center justify-center text-[#8E9BB0] hover:text-[#00F0FF] hover:border-[#00F0FF]/35 shrink-0 transition active:scale-95"
           >
-            <Camera className="h-4.5 w-4.5" />
+            <Camera className="h-4 w-4" />
           </button>
 
           {/* 3. Microphone */}
@@ -757,9 +761,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             type="button"
             onClick={() => void startRecording()}
             aria-label="Record voice message"
-            className="h-9 w-9 rounded-full flex items-center justify-center text-[#F0EDF2]/65 hover:text-[#F0EDF2] hover:bg-[var(--chat-in)]/65 shrink-0 transition active:scale-95"
+            className="h-10 w-10 rounded-[10px] bg-[#141B2D] border border-white/[0.08] flex items-center justify-center text-[#8E9BB0] hover:text-[#00F0FF] hover:border-[#00F0FF]/35 shrink-0 transition active:scale-95"
           >
-            <Mic className="h-4.5 w-4.5" />
+            <Mic className="h-4 w-4" />
           </button>
 
           {/* 4. Message input */}
@@ -780,7 +784,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               }
             }}
             placeholder={editingMessage ? 'Edit message…' : 'Message...'}
-            className="flex-1 min-w-0 bg-transparent border-0 resize-none py-2 px-2 text-sm text-[#F0EDF2] placeholder:text-[#F0EDF2]/42 focus:outline-none max-h-[120px] leading-snug"
+            className="flex-1 min-w-0 bg-transparent border-0 resize-none py-2.5 px-2 text-sm text-[#F3F6FC] placeholder:text-[#8E9BB0] focus:outline-none max-h-[120px] leading-snug"
           />
 
           {/* 5. Emoji */}
@@ -791,21 +795,22 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               setAttachMenuOpen(false);
             }}
             aria-label="Add emoji"
-            className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-95 ${
+            className={`h-10 w-10 rounded-[10px] border flex items-center justify-center shrink-0 transition active:scale-95 ${
               emojiOpen
-                ? 'bg-[var(--chat-accent)]/22 text-[var(--chat-accent)]'
-                : 'text-[#F0EDF2]/65 hover:text-[#F0EDF2] hover:bg-[var(--chat-in)]/65'
+                ? 'bg-[#00F0FF]/15 border-[#00F0FF]/45 text-[#00F0FF]'
+                : 'bg-[#141B2D] border-white/[0.08] text-[#8E9BB0] hover:text-[#00F0FF] hover:border-[#00F0FF]/35'
             }`}
           >
-            <Smile className="h-4.5 w-4.5" />
+            <Smile className="h-4 w-4" />
           </button>
 
-          {/* 6. Send (or Save Edit) */}
+          {/* 6. Chamfered Geometric Electric Cyan Send (or Save Edit) */}
           <button
             type="submit"
             disabled={!canSend}
             aria-label={editingMessage ? 'Save edited message' : 'Send message'}
-            className="h-9 w-9 rounded-full hub-chat-accent-btn flex items-center justify-center shrink-0 disabled:opacity-35 transition active:scale-95"
+            className="hub-chamfer-btn hub-chamfer-primary h-10 w-11 flex items-center justify-center shrink-0 disabled:opacity-35"
+            style={{ ['--hub-chamfer' as string]: '8px' }}
           >
             {editingMessage ? <Check className="h-4 w-4" /> : <Send className="h-4 w-4" />}
           </button>

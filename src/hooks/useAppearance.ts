@@ -31,27 +31,27 @@ export interface ThemeConfig {
 export const THEME_CONFIGS: Record<HubThemeId, ThemeConfig> = {
   midnight: {
     id: 'midnight',
-    label: 'HUB Hybrid',
+    label: 'Futuristic Hybrid',
     tagline: 'Midnight Navy · Electric Cyan · Violet',
-    description: 'Deep graphite-navy canvas with translucent charcoal glass, electric cyan actions, soft violet atmosphere, and acid-lime sparks.',
-    swatch: 'linear-gradient(135deg, #080B12 0%, #242142 48%, #29E3FF 84%, #C8FF2E 100%)',
-    bgBase: '#080b12',
-    surfaceTintRgb: '18, 22, 33',
-    solidTintRgb: '12, 16, 24',
-    accentHex: '#29e3ff',
-    accentRgb: '41, 227, 255',
-    accent2Hex: '#a78bfa',
-    accent2Rgb: '167, 139, 250',
-    accent3Hex: '#c8ff2e',
-    accent3Rgb: '200, 255, 46',
-    textMutedHex: '#949eb0',
-    ringGradient: 'conic-gradient(from 0deg, #29e3ff, #a78bfa, #c8ff2e, #1e2942, #29e3ff)',
-    primaryGradient: 'linear-gradient(135deg, #52ecff 0%, #1fd4f2 58%, #8be9ff 100%)',
-    ambientOrb1: 'rgba(116, 92, 206, 0.20)',
-    ambientOrb2: 'rgba(26, 128, 164, 0.16)',
-    ambientOrb3: 'rgba(200, 255, 46, 0.04)',
-    chromeTint: 'rgba(216, 228, 245, 0.22)',
-    prismRimGradient: 'linear-gradient(135deg, rgba(41,227,255,0.42) 0%, rgba(167,139,250,0.28) 34%, rgba(255,255,255,0.05) 60%, rgba(200,255,46,0.22) 86%, rgba(41,227,255,0.34) 100%)',
+    description: 'Deep Midnight Navy canvas with crisp Deep Graphite cards, selective liquid-glass chrome, Electric Cyan actions, Subtle Violet hubs, and restrained Acid-Lime signals.',
+    swatch: 'linear-gradient(135deg, #060913 0%, #0E1422 44%, #8B5CF6 76%, #00F0FF 100%)',
+    bgBase: '#060913',
+    surfaceTintRgb: '21, 29, 48',
+    solidTintRgb: '14, 20, 34',
+    accentHex: '#00f0ff',
+    accentRgb: '0, 240, 255',
+    accent2Hex: '#8b5cf6',
+    accent2Rgb: '139, 92, 246',
+    accent3Hex: '#c8ff00',
+    accent3Rgb: '200, 255, 0',
+    textMutedHex: '#8e9bb0',
+    ringGradient: 'conic-gradient(from 0deg, #00f0ff, #8b5cf6, #00f0ff)',
+    primaryGradient: 'linear-gradient(135deg, #00f0ff 0%, #00c8e8 100%)',
+    ambientOrb1: 'rgba(139, 92, 246, 0.14)',
+    ambientOrb2: 'rgba(0, 240, 255, 0.08)',
+    ambientOrb3: 'rgba(200, 255, 0, 0.025)',
+    chromeTint: 'rgba(0, 240, 255, 0.22)',
+    prismRimGradient: 'linear-gradient(180deg, rgba(0,240,255,0.22) 0%, rgba(255,255,255,0.08) 42%, rgba(255,255,255,0.04) 100%)',
   },
   lavender: {
     id: 'lavender',
@@ -164,17 +164,17 @@ export const GLASS_INTENSITY_CONFIGS: Record<GlassIntensity, GlassIntensityConfi
   balanced: {
     id: 'balanced',
     label: 'Balanced',
-    description: 'Calm translucent ice-glass depth with crisp thin cyan borders.',
+    description: 'Selective liquid glass on floating chrome with crisp Midnight Navy surfaces.',
     blurPx: 18,
-    blurStrongPx: 26,
-    saturatePct: 148,
-    surfaceAlpha: 0.56,
-    navAlpha: 0.62,
-    strongAlpha: 0.84,
-    borderAlpha: 0.14,
+    blurStrongPx: 22,
+    saturatePct: 160,
+    surfaceAlpha: 0.96,
+    navAlpha: 0.72,
+    strongAlpha: 0.90,
+    borderAlpha: 0.08,
     highlightAlpha: 0.22,
-    refractionAlpha: 0.52,
-    shadowAlpha: 0.42,
+    refractionAlpha: 0.45,
+    shadowAlpha: 0.56,
   },
   crystal: {
     id: 'crystal',
@@ -272,7 +272,8 @@ export function applyAppearanceToRoot(prefs: AppearanceSettings): void {
   root.style.setProperty('--hub-orb-3', theme.ambientOrb3);
   root.style.setProperty('--hub-chrome', theme.chromeTint);
   root.style.setProperty('--hub-prism-rim', theme.prismRimGradient);
-  root.style.setProperty('--hub-primary-ink', '#05080f');
+  root.style.setProperty('--hub-primary-ink', '#060913');
+  root.style.setProperty('--hub-ink', '#f3f6fc');
 
   root.style.setProperty('--hub-blur', `${glass.blurPx}px`);
   root.style.setProperty('--hub-blur-strong', `${glass.blurStrongPx}px`);

@@ -38,47 +38,47 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
             type="button"
             onClick={() => (myNote ? onViewNote(myNote) : onOpenComposer())}
             aria-label={myNote ? 'View your note' : 'Create a note'}
-            className="group relative flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50 rounded-2xl"
+            className="group relative flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/55 rounded-2xl"
           >
-            {/* Floating bubble above avatar */}
+            {/* Minimal solid bubble above avatar */}
             <div
-              className={`relative w-full min-h-[40px] max-w-[92px] rounded-[18px] px-2.5 py-1.5 border backdrop-blur-lg flex flex-col items-center justify-center text-center transition-all duration-200 group-hover:-translate-y-0.5 ${
+              className={`relative w-full min-h-[40px] max-w-[92px] rounded-[14px] px-2.5 py-1.5 border flex flex-col items-center justify-center text-center transition-all duration-200 group-hover:-translate-y-0.5 ${
                 myNote
                   ? myNote.audience === 'close_friends'
-                    ? 'bg-emerald-500/[0.13] border-emerald-400/35 shadow-[0_6px_16px_rgba(4,18,16,0.34)]'
-                    : 'bg-[var(--hub-accent)]/[0.11] border-[var(--hub-accent)]/32 shadow-[0_6px_16px_rgba(4,14,28,0.34)]'
-                  : 'bg-white/[0.04] border-white/14 border-dashed group-hover:border-[var(--hub-accent)]/45'
+                    ? 'bg-[#151D30] border-[#C8FF00]/45'
+                    : 'bg-[#151D30] border-[#00F0FF]/45'
+                  : 'bg-[#0E1422] border-white/15 border-dashed group-hover:border-[#00F0FF]/50'
               }`}
             >
               {myNote ? (
                 <>
                   {myNote.text && (
-                    <span className="text-[10.5px] leading-tight font-medium text-white line-clamp-2 w-full">
+                    <span className="text-[10.5px] leading-tight font-medium text-[#F3F6FC] line-clamp-2 w-full">
                       {myNote.text}
                     </span>
                   )}
                   {myNote.music && (
-                    <span className="mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] text-[var(--hub-accent)] max-w-full truncate">
+                    <span className="mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] text-[#00F0FF] max-w-full truncate">
                       <Music className="h-2.5 w-2.5 shrink-0" />
                       <span className="truncate">{myNote.music.title}</span>
                     </span>
                   )}
                 </>
               ) : (
-                <span className="text-[10.5px] leading-tight text-[var(--hub-muted)] group-hover:text-slate-200">
+                <span className="text-[10.5px] leading-tight text-[#8E9BB0] group-hover:text-[#F3F6FC]">
                   Note...
                 </span>
               )}
             </div>
 
-            {/* Small thought-bubble dots */}
+            {/* Small thought-bubble dot */}
             <div
               className={`h-2 w-2 rounded-full -mt-0.5 self-start ml-5 border ${
                 myNote
                   ? myNote.audience === 'close_friends'
-                    ? 'bg-emerald-500/20 border-emerald-400/35'
-                    : 'bg-[var(--hub-accent)]/16 border-[var(--hub-accent)]/32'
-                  : 'bg-white/[0.06] border-white/16'
+                    ? 'bg-[#151D30] border-[#C8FF00]/45'
+                    : 'bg-[#151D30] border-[#00F0FF]/45'
+                  : 'bg-[#0E1422] border-white/15'
               }`}
               aria-hidden="true"
             />
@@ -95,7 +95,7 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
               />
             </div>
 
-            <span className="mt-1.5 text-[11px] font-medium text-slate-300 truncate w-full text-center">
+            <span className="mt-1.5 text-[11px] font-medium text-[#F3F6FC] truncate w-full text-center">
               Your note
             </span>
           </button>
@@ -105,8 +105,8 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
             type="button"
             onClick={onOpenComposer}
             aria-label="Add or edit note"
-            className="absolute bottom-[22px] right-[10px] z-20 h-6 w-6 rounded-[7px_2px_7px_7px] border-2 border-[#080b12] flex items-center justify-center text-[#05080f] shadow-md transition-transform hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            style={{ backgroundColor: 'var(--hub-accent-3)' }}
+            className="absolute bottom-[22px] right-[10px] z-20 h-6 w-6 rounded-[6px_2px_6px_6px] border-2 border-[#060913] flex items-center justify-center text-[#060913] transition-transform hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F6FC]"
+            style={{ backgroundColor: '#C8FF00' }}
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.75]" />
           </button>
@@ -121,23 +121,23 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
                 type="button"
                 onClick={() => onViewNote(note)}
                 aria-label={`View note from ${note.authorName}`}
-                className="group relative flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hub-accent)]/50 rounded-2xl"
+                className="group relative flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/55 rounded-2xl"
               >
-                {/* Floating Ice Glass Bubble */}
+                {/* Minimal solid graphite bubble */}
                 <div
-                  className={`relative w-full min-h-[40px] max-w-[92px] rounded-[18px] px-2.5 py-1.5 border backdrop-blur-lg flex flex-col items-center justify-center text-center transition-all duration-200 group-hover:-translate-y-0.5 active:scale-95 ${
+                  className={`relative w-full min-h-[40px] max-w-[92px] rounded-[14px] px-2.5 py-1.5 border flex flex-col items-center justify-center text-center transition-all duration-200 group-hover:-translate-y-0.5 active:scale-95 ${
                     isCloseFriends
-                      ? 'bg-emerald-500/[0.12] border-emerald-400/35 shadow-[0_6px_16px_rgba(4,18,16,0.34)]'
-                      : 'bg-[var(--hub-accent)]/[0.09] border-[var(--hub-accent)]/28 shadow-[0_6px_16px_rgba(4,14,28,0.34)]'
+                      ? 'bg-[#151D30] border-[#C8FF00]/45'
+                      : 'bg-[#151D30] border-[#00F0FF]/40'
                   }`}
                 >
                   {note.text && (
-                    <span className="text-[10.5px] leading-tight font-medium text-white/95 line-clamp-2 w-full">
+                    <span className="text-[10.5px] leading-tight font-medium text-[#F3F6FC] line-clamp-2 w-full">
                       {note.text}
                     </span>
                   )}
                   {note.music && (
-                    <span className="mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] text-[var(--hub-accent)] max-w-full truncate">
+                    <span className="mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] text-[#00F0FF] max-w-full truncate">
                       <Music className="h-2.5 w-2.5 shrink-0" />
                       <span className="truncate">{note.music.title}</span>
                     </span>
@@ -148,8 +148,8 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
                 <div
                   className={`h-2 w-2 rounded-full -mt-0.5 self-start ml-5 border ${
                     isCloseFriends
-                      ? 'bg-emerald-500/20 border-emerald-400/35'
-                      : 'bg-[var(--hub-accent)]/15 border-[var(--hub-accent)]/28'
+                      ? 'bg-[#151D30] border-[#C8FF00]/45'
+                      : 'bg-[#151D30] border-[#00F0FF]/40'
                   }`}
                   aria-hidden="true"
                 />
@@ -164,7 +164,7 @@ export const NotesTray: React.FC<NotesTrayProps> = ({
                   />
                 </div>
 
-                <span className="mt-1.5 text-[11px] text-slate-300 group-hover:text-white transition-colors truncate w-full text-center">
+                <span className="mt-1.5 text-[11px] text-[#8E9BB0] group-hover:text-[#F3F6FC] transition-colors truncate w-full text-center">
                   {note.authorUsername}
                 </span>
               </button>

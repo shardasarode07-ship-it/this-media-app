@@ -41,16 +41,16 @@ export const Avatar: React.FC<AvatarProps> = ({
       : ring === 'viewed'
         ? 'hub-story-ring hub-story-ring-viewed'
         : ring === 'ice'
-          ? 'p-[2.5px] rounded-full border border-[var(--hub-accent)]/42 shadow-[0_0_24px_rgba(var(--hub-accent-rgb),0.14)] bg-white/[0.03]'
+          ? 'p-[2px] rounded-full border border-[var(--hub-accent)]/60 bg-[#0E1422]'
           : '';
 
   return (
     <div className={`shrink-0 rounded-full ${ringWrapperClass}`}>
       <div
-        className={`relative z-10 overflow-hidden rounded-full bg-gradient-to-br ${tone} text-white font-semibold flex items-center justify-center ${SIZE_CLASSES[size]} ${
+        className={`relative z-10 overflow-hidden rounded-full bg-gradient-to-br ${tone} text-[#F3F6FC] font-semibold flex items-center justify-center ${SIZE_CLASSES[size]} ${
           ring !== 'none'
-            ? 'border-[2.5px] border-[#080b12]'
-            : 'border border-white/16'
+            ? 'border-[2.5px] border-[#060913]'
+            : 'border border-white/[0.12]'
         }`}
         aria-hidden={!showImage}
       >
@@ -94,13 +94,13 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   if (!safeSrc || failed) {
     return (
       <div
-        className={`flex w-full items-center justify-center bg-gradient-to-br from-[#0e131e] via-[#171c2b] to-[#0a0d14] text-[#949eb0] ${aspectClass} ${className}`}
+        className={`flex w-full items-center justify-center bg-[#0E1422] text-[#8E9BB0] ${aspectClass} ${className}`}
         role="img"
         aria-label={alt}
       >
         <div className="flex flex-col items-center gap-2 px-4 text-center">
-          <ImageIcon className="h-6 w-6 opacity-55" />
-          <span className="text-xs font-medium">{fallbackLabel || alt}</span>
+          <ImageIcon className="h-6 w-6 opacity-50" />
+          <span className="hub-micro-label text-[#8E9BB0]">{fallbackLabel || alt}</span>
         </div>
       </div>
     );
